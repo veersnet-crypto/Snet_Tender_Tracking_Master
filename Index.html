@@ -1,0 +1,3523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Schoolnet India — Tender Management Portal</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<!-- Real-time dashboard libraries -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<style>
+  :root{
+    --navy:#1F3A5F; --navy-dk:#0F2540; --gold:#C9A227; --teal:#0E7C7B;
+    --green:#1B998B; --green-lt:#D4F4DD; --red:#C0392B; --red-lt:#F9D6D5;
+    --orange:#E67E22; --orange-lt:#FCE4CD; --yellow:#F1C40F; --yellow-lt:#FFF2CC;
+    --blue:#3498DB; --blue-lt:#D6EAF8; --purple:#8E44AD; --purple-lt:#E8DAEF;
+    --grey:#7F8C8D; --grey-lt:#ECEFF1; --grey-vlt:#F4F6F7;
+    --bg:#F1F4F8; --card:#FFFFFF; --text:#0F2540;
+    --shadow:0 2px 8px rgba(15,37,64,.08); --shadow-lg:0 8px 24px rgba(15,37,64,.15);
+    --radius:8px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+       background:var(--bg);color:var(--text);font-size:14px;line-height:1.45}
+
+  /* ===================== LOGIN PAGE ===================== */
+  #loginPage{
+    position:fixed;inset:0;z-index:9999;
+    background:linear-gradient(135deg,var(--navy-dk) 0%,var(--navy) 50%,var(--teal) 100%);
+    display:flex;align-items:center;justify-content:center;padding:20px;
+  }
+  .login-card{
+    background:#fff;border-radius:16px;padding:40px 44px;width:100%;max-width:420px;
+    box-shadow:0 24px 60px rgba(0,0,0,.3);
+  }
+  .login-logo{
+    display:flex;align-items:center;gap:14px;margin-bottom:28px;
+    padding-bottom:22px;border-bottom:2px solid var(--grey-lt);
+  }
+  .login-logo-icon{
+    width:52px;height:52px;border-radius:10px;background:var(--gold);
+    display:flex;align-items:center;justify-content:center;
+    color:var(--navy-dk);font-weight:900;font-size:20px;flex-shrink:0;
+  }
+  .login-logo h1{font-size:17px;font-weight:800;color:var(--navy-dk);line-height:1.3}
+  .login-logo p{font-size:12px;color:var(--grey);margin-top:3px}
+  .login-card h2{font-size:20px;font-weight:700;color:var(--navy-dk);margin-bottom:6px}
+  .login-card .subtitle{font-size:13px;color:var(--grey);margin-bottom:24px}
+  .login-field{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
+  .login-field label{font-size:12px;font-weight:700;color:var(--navy-dk);
+                     text-transform:uppercase;letter-spacing:.4px}
+  .login-field input{
+    padding:11px 14px;border:1.5px solid var(--grey-lt);border-radius:8px;
+    font-size:14px;color:var(--navy-dk);transition:border .15s;background:#fff;
+  }
+  .login-field input:focus{outline:0;border-color:var(--navy);background:var(--yellow-lt)}
+  .login-field input.err{border-color:var(--red);background:var(--red-lt)}
+  .login-error{
+    background:var(--red-lt);color:var(--red);border:1px solid #FFAAAA;
+    border-radius:8px;padding:10px 14px;font-size:13px;font-weight:600;
+    margin-bottom:16px;display:none;
+  }
+  .login-error.show{display:block}
+  .btn-login{
+    width:100%;padding:13px;border-radius:8px;border:0;cursor:pointer;
+    background:linear-gradient(135deg,var(--navy-dk),var(--navy));
+    color:#fff;font-size:15px;font-weight:700;letter-spacing:.3px;
+    transition:all .15s;margin-top:4px;
+  }
+  .btn-login:hover{filter:brightness(1.15);transform:translateY(-1px)}
+  .btn-login:active{transform:translateY(0)}
+  .btn-login:disabled{opacity:.6;cursor:not-allowed;transform:none}
+  .login-footer{text-align:center;margin-top:20px;font-size:12px;color:var(--grey)}
+  .login-divider{display:flex;align-items:center;gap:12px;margin:18px 0}
+  .login-divider span{color:var(--grey);font-size:12px;white-space:nowrap}
+  .login-divider::before,.login-divider::after{content:'';flex:1;height:1px;background:var(--grey-lt)}
+  .btn-google{
+    width:100%;padding:11px 14px;border-radius:8px;border:1.5px solid #DADCE0;
+    background:#fff;cursor:pointer;font-size:14px;font-weight:600;color:#3C4043;
+    display:flex;align-items:center;justify-content:center;gap:10px;
+    transition:all .15s;box-shadow:0 1px 3px rgba(0,0,0,.08);
+  }
+  .btn-google:hover{background:#F8F9FA;box-shadow:0 2px 8px rgba(0,0,0,.14);border-color:#C6C6C6}
+  .btn-google:active{background:#EEF0F3}
+  .btn-google svg{flex-shrink:0}
+  .google-notice{font-size:11px;color:var(--grey);text-align:center;margin-top:10px;line-height:1.5}
+  .google-notice a{color:var(--navy);text-decoration:none}
+  .google-notice a:hover{text-decoration:underline}
+  .login-spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.4);
+    border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  /* ===================== MAIN APP ===================== */
+  #mainApp{display:none}
+
+  /* ===== Top bar ===== */
+  .topbar{background:linear-gradient(135deg,var(--navy-dk) 0%,var(--navy) 100%);
+          color:#fff;padding:14px 24px;display:flex;align-items:center;
+          justify-content:space-between;box-shadow:var(--shadow)}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand-logo{width:42px;height:42px;border-radius:8px;background:var(--gold);
+              display:flex;align-items:center;justify-content:center;
+              color:var(--navy-dk);font-weight:800;font-size:18px}
+  .brand h1{font-size:18px;font-weight:700;letter-spacing:.3px}
+  .brand p{font-size:11px;color:var(--gold);opacity:.95}
+  .top-right{display:flex;align-items:center;gap:16px}
+  .top-meta{font-size:12px;opacity:.85;text-align:right}
+  .top-meta .live{color:var(--gold);font-weight:600}
+  .user-pill{
+    display:flex;align-items:center;gap:8px;
+    background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+    border-radius:20px;padding:5px 12px 5px 8px;font-size:12px;
+  }
+  .user-pill .avatar{
+    width:26px;height:26px;border-radius:50%;background:var(--gold);
+    color:var(--navy-dk);font-weight:800;font-size:11px;
+    display:flex;align-items:center;justify-content:center;flex-shrink:0;
+  }
+  .user-pill .uname{font-weight:600;color:#fff}
+  .btn-logout{
+    background:rgba(192,57,43,.7);border:1px solid rgba(192,57,43,.9);
+    color:#fff;padding:5px 10px;border-radius:6px;cursor:pointer;
+    font-size:12px;font-weight:600;transition:all .15s;
+  }
+  .btn-logout:hover{background:var(--red)}
+
+  /* ===== Tabs ===== */
+  .tabs{background:#fff;display:flex;padding:0 24px;
+        border-bottom:1px solid var(--grey-lt);box-shadow:var(--shadow);
+        overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{padding:14px 20px;cursor:pointer;border-bottom:3px solid transparent;
+       color:var(--grey);font-weight:600;font-size:13px;white-space:nowrap;
+       transition:all .15s}
+  .tab:hover{color:var(--navy);background:var(--grey-vlt)}
+  .tab.active{color:var(--navy-dk);border-bottom-color:var(--gold);background:var(--grey-vlt)}
+
+  /* ===== Layout ===== */
+  .container{padding:20px 24px;max-width:1600px;margin:0 auto}
+  .panel{background:var(--card);border-radius:var(--radius);
+         box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
+  .panel-title{font-size:15px;font-weight:700;color:var(--navy-dk);
+               margin-bottom:14px;padding-bottom:10px;border-bottom:2px solid var(--gold);
+               display:flex;align-items:center;justify-content:space-between}
+  .panel-title .actions{display:flex;gap:8px}
+
+  /* ===== KPI cards ===== */
+  .kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+            gap:14px;margin-bottom:18px}
+  .kpi{background:var(--card);border-radius:var(--radius);padding:16px;
+       box-shadow:var(--shadow);border-top:4px solid var(--navy)}
+  .kpi.bl{border-top-color:var(--blue)} .kpi.gn{border-top-color:var(--green)}
+  .kpi.rd{border-top-color:var(--red)} .kpi.or{border-top-color:var(--orange)}
+  .kpi.gd{border-top-color:var(--gold)} .kpi.pp{border-top-color:var(--purple)}
+  .kpi.tl{border-top-color:var(--teal)}
+  .kpi-label{font-size:11px;color:var(--grey);font-weight:600;
+             text-transform:uppercase;letter-spacing:.5px}
+  .kpi-value{font-size:26px;font-weight:800;color:var(--navy-dk);margin-top:6px}
+  .kpi-sub{font-size:11px;color:var(--grey);margin-top:4px}
+
+  /* ===== ULTRA-HD DASHBOARD ===== */
+  .hd-kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+               gap:16px;margin-bottom:20px}
+  .hd-kpi{position:relative;border-radius:14px;padding:18px 20px;color:#fff;
+          overflow:hidden;box-shadow:0 8px 24px rgba(15,37,64,.18);
+          transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s;
+          cursor:pointer;min-height:118px;
+          display:flex;flex-direction:column;justify-content:space-between}
+  .hd-kpi::before{content:'';position:absolute;inset:0;
+          background:linear-gradient(135deg,rgba(255,255,255,.2) 0%,transparent 50%);
+          pointer-events:none}
+  .hd-kpi::after{content:'';position:absolute;width:140px;height:140px;
+          right:-40px;top:-40px;border-radius:50%;
+          background:radial-gradient(circle,rgba(255,255,255,.25) 0%,transparent 70%);
+          pointer-events:none}
+  .hd-kpi:hover{transform:translateY(-4px) scale(1.02);
+                box-shadow:0 14px 32px rgba(15,37,64,.28)}
+  .hd-kpi-icon{font-size:24px;opacity:.9;filter:drop-shadow(0 2px 4px rgba(0,0,0,.15))}
+  .hd-kpi-label{font-size:11px;font-weight:700;text-transform:uppercase;
+                letter-spacing:1px;opacity:.95;margin-top:4px}
+  .hd-kpi-value{font-size:36px;font-weight:900;line-height:1;margin-top:6px;
+                font-variant-numeric:tabular-nums;letter-spacing:-.5px;
+                text-shadow:0 2px 4px rgba(0,0,0,.15)}
+  .hd-kpi-sub{font-size:11px;opacity:.85;margin-top:4px;font-weight:500}
+  .hd-kpi-trend{position:absolute;right:16px;bottom:14px;font-size:11px;
+                font-weight:700;background:rgba(255,255,255,.22);
+                padding:3px 9px;border-radius:12px;backdrop-filter:blur(8px)}
+  /* Gradient variants */
+  .hd-kpi.g-navy   {background:linear-gradient(135deg,#1F3A5F 0%,#0F2540 100%)}
+  .hd-kpi.g-blue   {background:linear-gradient(135deg,#3498DB 0%,#1F6FA5 100%)}
+  .hd-kpi.g-green  {background:linear-gradient(135deg,#1B998B 0%,#0E7C7B 100%)}
+  .hd-kpi.g-emerald{background:linear-gradient(135deg,#10B981 0%,#047857 100%)}
+  .hd-kpi.g-red    {background:linear-gradient(135deg,#EF4444 0%,#B91C1C 100%)}
+  .hd-kpi.g-orange {background:linear-gradient(135deg,#F59E0B 0%,#D97706 100%)}
+  .hd-kpi.g-purple {background:linear-gradient(135deg,#8E44AD 0%,#5B21B6 100%)}
+  .hd-kpi.g-gold   {background:linear-gradient(135deg,#F1C40F 0%,#D97706 100%);color:#1F2937}
+  .hd-kpi.g-teal   {background:linear-gradient(135deg,#0E7C7B 0%,#155E75 100%)}
+  .hd-kpi.g-pink   {background:linear-gradient(135deg,#EC4899 0%,#9D174D 100%)}
+  .hd-kpi.g-cyan   {background:linear-gradient(135deg,#06B6D4 0%,#0E7490 100%)}
+  .hd-kpi.g-slate  {background:linear-gradient(135deg,#475569 0%,#1E293B 100%)}
+
+  /* Sync indicator strip */
+  .sync-strip{display:flex;align-items:center;justify-content:space-between;
+              gap:14px;padding:10px 16px;background:linear-gradient(90deg,rgba(15,37,64,.04),rgba(14,124,123,.04));
+              border:1px solid var(--grey-lt);border-radius:10px;margin-bottom:16px;
+              flex-wrap:wrap}
+  .sync-strip-left{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .live-dot{width:10px;height:10px;border-radius:50%;background:var(--green);
+            box-shadow:0 0 0 0 rgba(27,153,139,.7);animation:pulse 2s infinite}
+  .live-dot.off{background:var(--red);animation:pulse-r 2s infinite}
+  .live-dot.warn{background:var(--orange);animation:pulse-o 2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(27,153,139,.7)}
+                   70%{box-shadow:0 0 0 12px rgba(27,153,139,0)}
+                   100%{box-shadow:0 0 0 0 rgba(27,153,139,0)}}
+  @keyframes pulse-r{0%{box-shadow:0 0 0 0 rgba(192,57,43,.7)}
+                     70%{box-shadow:0 0 0 12px rgba(192,57,43,0)}
+                     100%{box-shadow:0 0 0 0 rgba(192,57,43,0)}}
+  @keyframes pulse-o{0%{box-shadow:0 0 0 0 rgba(230,126,34,.7)}
+                     70%{box-shadow:0 0 0 12px rgba(230,126,34,0)}
+                     100%{box-shadow:0 0 0 0 rgba(230,126,34,0)}}
+  .sync-text{font-size:12px;color:var(--grey);font-weight:600}
+  .sync-text strong{color:var(--navy-dk);font-weight:800}
+  .sync-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .pending-badge{display:none;align-items:center;gap:6px;padding:5px 11px;
+                 background:var(--orange-lt);color:var(--orange);
+                 border-radius:14px;font-size:11px;font-weight:700;
+                 border:1px solid var(--orange);cursor:pointer}
+  .pending-badge:hover{filter:brightness(1.05)}
+
+  /* Charts */
+  .chart-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(360px,1fr));
+              gap:16px;margin-bottom:18px}
+  .chart-card{background:#fff;border-radius:12px;padding:18px;
+              box-shadow:0 4px 14px rgba(15,37,64,.08);
+              border:1px solid rgba(31,58,95,.06)}
+  .chart-card-title{font-size:13px;font-weight:800;color:var(--navy-dk);
+                    margin-bottom:14px;display:flex;align-items:center;
+                    justify-content:space-between;letter-spacing:.3px}
+  .chart-card-title .chart-meta{font-size:11px;color:var(--grey);font-weight:600}
+  .chart-wrap{position:relative;height:280px;width:100%}
+  .chart-wrap.tall{height:320px}
+  .chart-wrap.short{height:220px}
+
+  /* Mini sparkline cards */
+  .pulse-card{background:linear-gradient(135deg,#fff 0%,#F8FAFC 100%);
+              border-radius:12px;padding:16px;box-shadow:0 4px 12px rgba(15,37,64,.07);
+              border-left:4px solid var(--gold);position:relative;overflow:hidden}
+  .pulse-card-header{display:flex;align-items:center;justify-content:space-between;
+                     margin-bottom:6px}
+  .pulse-card-label{font-size:11px;font-weight:700;color:var(--grey);
+                    text-transform:uppercase;letter-spacing:.6px}
+  .pulse-card-value{font-size:24px;font-weight:900;color:var(--navy-dk);
+                    font-variant-numeric:tabular-nums}
+
+  /* Activity feed */
+  .activity-feed{max-height:340px;overflow-y:auto}
+  .activity-feed::-webkit-scrollbar{width:6px}
+  .activity-feed::-webkit-scrollbar-thumb{background:var(--grey-lt);border-radius:3px}
+  .activity-row{display:flex;gap:10px;padding:10px 4px;
+                border-bottom:1px dashed var(--grey-lt);align-items:flex-start}
+  .activity-row:last-child{border-bottom:0}
+  .activity-icon{width:32px;height:32px;border-radius:8px;flex-shrink:0;
+                 display:flex;align-items:center;justify-content:center;
+                 font-size:14px;font-weight:800}
+  .activity-icon.add{background:var(--green-lt);color:#065F46}
+  .activity-icon.upd{background:var(--blue-lt);color:var(--navy-dk)}
+  .activity-icon.win{background:#FEF3C7;color:#92400E}
+  .activity-icon.lose{background:var(--red-lt);color:var(--red)}
+  .activity-content{flex:1;min-width:0}
+  .activity-title{font-size:12.5px;font-weight:700;color:var(--navy-dk);
+                  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .activity-meta{font-size:11px;color:var(--grey);margin-top:2px}
+
+  /* Ticker — recent deadlines scrolling */
+  .deadline-ticker{background:linear-gradient(90deg,#0F2540 0%,#1F3A5F 100%);
+                   color:#fff;border-radius:10px;padding:10px 16px;
+                   margin-bottom:16px;display:flex;align-items:center;
+                   gap:14px;overflow:hidden;position:relative;font-size:13px}
+  .deadline-ticker-label{flex-shrink:0;background:var(--gold);color:var(--navy-dk);
+                         padding:4px 10px;border-radius:6px;font-weight:800;
+                         font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+  .ticker-scroll{flex:1;overflow:hidden;white-space:nowrap;position:relative}
+  .ticker-track{display:inline-flex;gap:34px;animation:tickerScroll 50s linear infinite;
+                padding-left:100%}
+  .ticker-track:hover{animation-play-state:paused}
+  @keyframes tickerScroll{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+  .ticker-item{flex-shrink:0;font-weight:600;display:inline-flex;align-items:center;gap:8px}
+  .ticker-item .ticker-tag{background:rgba(201,162,39,.25);color:var(--gold);
+                            padding:2px 8px;border-radius:10px;font-size:10.5px;
+                            font-weight:700}
+
+  /* Animated counters */
+  @keyframes countUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .count-anim{animation:countUp .6s cubic-bezier(.16,1,.3,1)}
+
+  /* Win-rate gauge */
+  .gauge-card{display:flex;align-items:center;gap:18px;padding:18px;
+              background:linear-gradient(135deg,#fff 0%,#F0F9FF 100%);
+              border-radius:12px;box-shadow:0 4px 12px rgba(15,37,64,.08);
+              border:1px solid rgba(31,58,95,.06)}
+  .gauge-svg{width:140px;height:80px;flex-shrink:0}
+  .gauge-info{flex:1;min-width:0}
+  .gauge-label{font-size:11px;font-weight:700;color:var(--grey);
+               text-transform:uppercase;letter-spacing:.6px}
+  .gauge-value{font-size:32px;font-weight:900;color:var(--navy-dk);
+               line-height:1;margin-top:4px}
+  .gauge-sub{font-size:11px;color:var(--grey);margin-top:6px}
+
+  /* Better breakdown bars */
+  .bd-bar-track{height:8px;border-radius:4px;background:var(--grey-lt);
+                overflow:hidden;position:relative}
+  .bd-bar-fill{height:100%;border-radius:4px;
+               transition:width 1s cubic-bezier(.16,1,.3,1);
+               background:linear-gradient(90deg,currentColor,currentColor)}
+  .bd-bar-fill::after{content:'';position:absolute;inset:0;
+                      background:linear-gradient(90deg,transparent,rgba(255,255,255,.3),transparent);
+                      animation:shine 2.5s infinite}
+  @keyframes shine{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+  /* ===== Buttons ===== */
+  .btn{padding:8px 16px;border-radius:6px;border:0;cursor:pointer;
+       font-weight:600;font-size:13px;display:inline-flex;align-items:center;
+       gap:6px;transition:all .15s}
+  .btn-primary{background:var(--navy);color:#fff}
+  .btn-primary:hover{background:var(--navy-dk)}
+  .btn-success{background:var(--green);color:#fff}
+  .btn-success:hover{filter:brightness(1.1)}
+  .btn-warning{background:var(--gold);color:var(--navy-dk)}
+  .btn-danger{background:var(--red);color:#fff}
+  .btn-ghost{background:var(--grey-vlt);color:var(--navy);border:1px solid var(--grey-lt)}
+  .btn-ghost:hover{background:var(--grey-lt)}
+  .btn-sm{padding:5px 10px;font-size:12px}
+  .btn-icon{padding:6px;width:30px;height:30px;justify-content:center}
+
+  /* ===== Form ===== */
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 20px}
+  .form-section{grid-column:1/-1;font-size:12px;font-weight:700;
+                color:var(--navy);background:linear-gradient(90deg,var(--navy) 0%,var(--teal) 100%);
+                color:#fff;padding:8px 14px;border-radius:6px;margin-top:8px;
+                text-transform:uppercase;letter-spacing:.5px}
+  .form-section.fin{background:linear-gradient(90deg,var(--gold) 0%,var(--orange) 100%)}
+  .form-section.sch{background:linear-gradient(90deg,var(--teal) 0%,var(--green) 100%)}
+  .form-section.sts{background:linear-gradient(90deg,var(--purple) 0%,var(--blue) 100%)}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field.full{grid-column:1/-1}
+  .field label{font-size:11px;font-weight:600;color:var(--navy-dk);
+               text-transform:uppercase;letter-spacing:.3px}
+  .field label .req{color:var(--red);margin-left:3px}
+  .field input,.field select,.field textarea{padding:9px 11px;border:1.5px solid var(--grey-lt);
+                                              border-radius:6px;font-family:inherit;font-size:13px;
+                                              background:#fff;color:var(--navy-dk);
+                                              transition:border .15s}
+  .field input:focus,.field select:focus,.field textarea:focus{
+    outline:0;border-color:var(--navy);background:var(--yellow-lt)
+  }
+  .field input.req-input{background:#FFFCF0;border-color:#E5D08A}
+  .field textarea{resize:vertical;min-height:60px}
+  .form-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:10px;
+                margin-top:14px;padding-top:14px;border-top:1px dashed var(--grey-lt)}
+
+  /* ===== Tables ===== */
+  .table-wrap{overflow-x:auto;border-radius:6px;border:1px solid var(--grey-lt)}
+  table{width:100%;border-collapse:collapse;font-size:12.5px;background:#fff}
+  thead{background:var(--navy);color:#fff;position:sticky;top:0;z-index:1}
+  th{padding:10px 8px;text-align:left;font-weight:600;font-size:11px;
+     text-transform:uppercase;letter-spacing:.4px;white-space:nowrap}
+  td{padding:10px 8px;border-bottom:1px solid var(--grey-lt);vertical-align:middle}
+  tbody tr:hover{background:var(--yellow-lt);cursor:pointer}
+  tbody tr.alt{background:var(--grey-vlt)}
+  tbody tr.alt:hover{background:var(--yellow-lt)}
+  td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+  td .badge{display:inline-block;padding:3px 8px;border-radius:12px;font-size:10.5px;
+            font-weight:700;text-transform:uppercase;letter-spacing:.3px}
+
+  .b-upcoming{background:var(--green-lt);color:#065F46}
+  .b-yet{background:var(--purple-lt);color:var(--purple)}
+  .b-review{background:var(--yellow-lt);color:#8A6D00}
+  .b-process{background:var(--yellow-lt);color:#8A6D00}
+  .b-subprocess{background:#FFE599;color:#8A6D00}
+  .b-submitted{background:var(--blue-lt);color:var(--navy-dk)}
+  .b-notinterested{background:var(--grey-lt);color:var(--grey)}
+  .b-noteligible{background:var(--grey-lt);color:var(--grey)}
+  .b-cancel{background:var(--red-lt);color:var(--red)}
+  .b-won,.b-awarded{background:#C6EFCE;color:#006100}
+  .b-lost,.b-disqualified{background:#FFC7CE;color:#9C0006}
+  .b-l1bidder,.b-financialqualified,.b-technicalqualified{background:var(--blue-lt);color:var(--navy-dk)}
+  .b-underevaluation{background:var(--yellow-lt);color:#8A6D00}
+  .b-cancelled{background:var(--grey-lt);color:var(--grey)}
+  .b-emdyes{background:var(--green-lt);color:#006100}
+  .b-emdno{background:var(--red-lt);color:var(--red)}
+  .b-emdrefund{background:var(--yellow-lt);color:#8A6D00}
+  .b-emdforfeit{background:var(--navy-dk);color:#fff}
+  .b-emdnone{background:var(--grey-lt);color:var(--grey)}
+
+  .alert-overdue{background:var(--red);color:#fff;padding:3px 8px;border-radius:4px;
+                 font-weight:700;font-size:11px}
+  .alert-critical{background:var(--red-lt);color:var(--red);padding:3px 8px;border-radius:4px;
+                  font-weight:700;font-size:11px}
+  .alert-high{background:var(--orange-lt);color:var(--orange);padding:3px 8px;border-radius:4px;
+              font-weight:700;font-size:11px}
+  .alert-medium{background:var(--yellow-lt);color:#8A6D00;padding:3px 8px;border-radius:4px;
+                font-weight:700;font-size:11px}
+  .alert-ok{background:var(--green-lt);color:#065F46;padding:3px 8px;border-radius:4px;
+            font-weight:700;font-size:11px}
+  .alert-na{background:var(--grey-lt);color:var(--grey);padding:3px 8px;border-radius:4px;
+            font-weight:600;font-size:11px}
+
+  /* ===== Filters ===== */
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .toolbar input,.toolbar select{padding:7px 10px;border:1px solid var(--grey-lt);
+                                  border-radius:5px;font-size:13px;background:#fff}
+  .toolbar input{flex:1;min-width:200px}
+
+  /* ===== Modal ===== */
+  .modal-overlay{position:fixed;inset:0;background:rgba(15,37,64,.6);
+                 display:none;align-items:center;justify-content:center;z-index:100;
+                 padding:20px}
+  .modal-overlay.show{display:flex}
+  .modal{background:#fff;border-radius:10px;max-width:900px;width:100%;
+         max-height:90vh;overflow:hidden;display:flex;flex-direction:column;
+         box-shadow:var(--shadow-lg)}
+  .modal-head{background:linear-gradient(135deg,var(--navy-dk),var(--navy));color:#fff;
+              padding:16px 22px;display:flex;justify-content:space-between;align-items:center}
+  .modal-head h3{font-size:16px;font-weight:700}
+  .modal-close{background:rgba(255,255,255,.15);border:0;color:#fff;
+               width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:18px}
+  .modal-body{padding:22px;overflow:auto}
+  .modal-foot{padding:14px 22px;border-top:1px solid var(--grey-lt);
+              display:flex;justify-content:flex-end;gap:10px;background:var(--grey-vlt)}
+
+  /* ===== Detail panel rows ===== */
+  .detail-grid{display:grid;grid-template-columns:200px 1fr;gap:8px 14px;font-size:13px}
+  .detail-grid dt{font-weight:600;color:var(--grey);text-transform:uppercase;
+                   letter-spacing:.3px;font-size:11px;padding:8px 0;
+                   border-bottom:1px solid var(--grey-lt)}
+  .detail-grid dd{color:var(--navy-dk);font-weight:500;padding:8px 0;
+                   border-bottom:1px solid var(--grey-lt);word-break:break-word}
+  .detail-section{font-weight:700;color:#fff;background:var(--navy);
+                   padding:6px 12px;border-radius:5px;margin:14px 0 6px;
+                   font-size:11px;letter-spacing:.5px;text-transform:uppercase}
+
+  /* ===== Toast ===== */
+  .toast{position:fixed;bottom:20px;right:20px;background:var(--navy-dk);color:#fff;
+         padding:14px 20px;border-radius:8px;box-shadow:var(--shadow-lg);
+         z-index:9990;display:none;font-weight:600;font-size:13px;
+         animation:slideIn .3s ease;max-width:360px}
+  .toast.show{display:block}
+  .toast.success{background:var(--green)}
+  .toast.error{background:var(--red)}
+  .toast.warning{background:var(--orange)}
+  @keyframes slideIn{from{transform:translateX(100%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+  /* ===== Status breakdown bars ===== */
+  .breakdown{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .bd-list{display:flex;flex-direction:column;gap:6px}
+  .bd-row{display:grid;grid-template-columns:130px 50px 1fr 50px;gap:8px;
+          align-items:center;padding:5px 0;font-size:12px}
+  .bd-bar-track{background:var(--grey-lt);height:10px;border-radius:5px;overflow:hidden}
+  .bd-bar-fill{height:100%;border-radius:5px;transition:width .4s}
+
+  /* ===== Empty state ===== */
+  .empty{text-align:center;padding:60px 20px;color:var(--grey)}
+  .empty-icon{font-size:48px;margin-bottom:12px;opacity:.5}
+
+  /* ===== Hide ===== */
+  .hidden{display:none !important}
+
+  /* ===== File Upload Cards ===== */
+  .file-upload-group{grid-column:1/-1;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:4px}
+  .file-card{border:2px dashed var(--grey-lt);border-radius:8px;padding:14px;background:var(--grey-vlt);transition:all .2s;position:relative}
+  .file-card:hover{border-color:var(--navy);background:var(--yellow-lt)}
+  .file-card-title{font-size:11px;font-weight:700;color:var(--navy-dk);text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+  .file-card-title .badge-type{background:var(--navy);color:#fff;padding:2px 6px;border-radius:4px;font-size:10px}
+  .file-card-title .badge-type.atc{background:var(--teal)}
+  .file-card-title .badge-type.corr{background:var(--orange)}
+  .file-drop-zone{border:1.5px dashed var(--grey-lt);border-radius:6px;padding:12px;text-align:center;cursor:pointer;transition:all .2s;background:#fff}
+  .file-drop-zone:hover{border-color:var(--navy);background:var(--blue-lt)}
+  .file-drop-zone.drag-over{border-color:var(--teal);background:var(--green-lt);transform:scale(1.01)}
+  .file-drop-zone input[type=file]{display:none}
+  .file-drop-icon{font-size:22px;margin-bottom:4px}
+  .file-drop-text{font-size:12px;color:var(--grey);line-height:1.4}
+  .file-drop-text strong{color:var(--navy);cursor:pointer}
+  .file-drop-text strong:hover{text-decoration:underline}
+  .file-info{display:none;margin-top:10px;background:#fff;border:1px solid var(--grey-lt);border-radius:6px;padding:10px;font-size:12px}
+  .file-info.show{display:block}
+  .file-info-name{font-weight:700;color:var(--navy-dk);word-break:break-word;margin-bottom:6px}
+  .file-info-size{color:var(--grey);font-size:11px;margin-bottom:8px}
+  .file-actions{display:flex;gap:6px;flex-wrap:wrap}
+  .file-actions .btn{padding:4px 10px;font-size:11px}
+  .file-preview-inline{margin-top:12px;display:none;border-radius:6px;overflow:hidden;border:1px solid var(--grey-lt)}
+  .file-preview-inline.show{display:block}
+  .file-preview-inline iframe{width:100%;height:420px;border:0;display:block}
+  .file-preview-inline .preview-header{background:var(--navy);color:#fff;padding:8px 12px;font-size:12px;font-weight:600;display:flex;justify-content:space-between;align-items:center}
+  .file-preview-inline .preview-close{background:rgba(255,255,255,.2);border:0;color:#fff;border-radius:4px;padding:2px 8px;cursor:pointer;font-size:12px}
+
+  /* ===== Zone Manager ===== */
+  .zone-manager{grid-column:1/-1;background:#fff;border:1.5px solid var(--grey-lt);border-radius:8px;padding:12px;margin-top:4px}
+  .zone-manager-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;flex-wrap:wrap;gap:8px}
+  .zone-manager-title{font-size:11px;font-weight:700;color:var(--navy-dk);text-transform:uppercase;letter-spacing:.4px}
+  .zone-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;min-height:30px}
+  .zone-chip{display:inline-flex;align-items:center;gap:5px;background:var(--navy);color:#fff;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;transition:all .15s}
+  .zone-chip .chip-del{background:rgba(255,255,255,.2);border:0;color:#fff;width:16px;height:16px;border-radius:50%;cursor:pointer;font-size:11px;display:flex;align-items:center;justify-content:center;transition:background .15s;flex-shrink:0;padding:0}
+  .zone-chip .chip-del:hover{background:var(--red)}
+  .zone-add-row{display:flex;gap:8px;align-items:center}
+  .zone-add-row input{flex:1;padding:7px 10px;border:1.5px solid var(--grey-lt);border-radius:6px;font-size:13px;font-family:inherit}
+  .zone-add-row input:focus{outline:0;border-color:var(--navy);background:var(--yellow-lt)}
+  .zone-add-row .btn{padding:7px 14px;font-size:12px;white-space:nowrap}
+
+  /* ===== Loading overlay ===== */
+  .loading-bar{
+    position:fixed;top:0;left:0;right:0;height:3px;z-index:9998;
+    background:linear-gradient(90deg,var(--gold),var(--teal));
+    display:none;animation:loadingBar 1.4s ease infinite;
+  }
+  .loading-bar.show{display:block}
+  @keyframes loadingBar{0%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+
+  /* ===== API status badge ===== */
+  .api-status{
+    font-size:11px;padding:3px 10px;border-radius:12px;font-weight:700;
+    display:inline-flex;align-items:center;gap:5px;
+  }
+  .api-status.connected{background:var(--green-lt);color:#065F46}
+  .api-status.disconnected{background:var(--red-lt);color:var(--red)}
+  .api-status.offline{background:var(--orange-lt);color:var(--orange)}
+
+  @media (max-width:780px){
+    .form-grid{grid-template-columns:1fr}
+    .breakdown{grid-template-columns:1fr}
+    .container{padding:14px}
+    .login-card{padding:28px 22px}
+    .top-right{gap:8px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ===================== LOADING BAR ===================== -->
+<div class="loading-bar" id="loadingBar"></div>
+
+<!-- ===================== LOGIN PAGE ===================== -->
+<div id="loginPage">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">SI</div>
+      <div>
+        <h1>SCHOOLNET INDIA</h1>
+        <p>Tender Management Portal · ERP Web Edition</p>
+      </div>
+    </div>
+
+    <h2>Welcome Back 👋</h2>
+    <p class="subtitle">Sign in to access your tender dashboard.</p>
+
+    <div class="login-error" id="loginError"></div>
+
+    <div class="login-field">
+      <label>Username</label>
+      <input type="text" id="loginUser" placeholder="Enter your username"
+             autocomplete="username" onkeydown="if(event.key==='Enter')login()" />
+    </div>
+    <div class="login-field">
+      <label>Password</label>
+      <input type="password" id="loginPass" placeholder="Enter your password"
+             autocomplete="current-password" onkeydown="if(event.key==='Enter')login()" />
+    </div>
+
+    <button class="btn-login" id="loginBtn" onclick="login()">Sign In</button>
+
+    <div class="login-divider"><span>or continue with</span></div>
+
+    <button class="btn-google" id="googleBtn" onclick="signInWithGoogle()">
+      <svg width="18" height="18" viewBox="0 0 48 48">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        <path fill="none" d="M0 0h48v48H0z"/>
+      </svg>
+      Continue with Google
+    </button>
+    <p class="google-notice">Sign in using your <strong>@schoolnet.in</strong> Google Workspace account.<br>
+      Other accounts will be declined for security.</p>
+
+    <div class="login-footer">
+      🔒 Authorized users only &nbsp;·&nbsp; Schoolnet India Internal System
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MAIN APP ===================== -->
+<div id="mainApp">
+
+<!-- ===================== TOP BAR ===================== -->
+<div class="topbar">
+  <div class="brand">
+    <div class="brand-logo">SI</div>
+    <div>
+      <h1>SCHOOLNET INDIA — Tender Management Portal</h1>
+      <p>ERP-Style Tender Tracker &nbsp;•&nbsp; Web Edition &nbsp;•&nbsp; <span id="apiStatusBadge"></span></p>
+    </div>
+  </div>
+  <div class="top-right">
+    <div class="top-meta">
+      <div>📅 <span id="dateNow">—</span></div>
+      <div class="live">● Live</div>
+    </div>
+    <div class="user-pill">
+      <div class="avatar" id="userAvatar">?</div>
+      <span class="uname" id="userDisplayName">—</span>
+    </div>
+    <button class="btn-logout" onclick="logout()">⏻ Logout</button>
+  </div>
+</div>
+
+<!-- ===================== TABS ===================== -->
+<div class="tabs">
+  <div class="tab active" data-tab="dashboard">📊 Dashboard</div>
+  <div class="tab" data-tab="form">📝 New Tender</div>
+  <div class="tab" data-tab="tracker">📋 Tracker</div>
+  <div class="tab" data-tab="submitted">✅ Submitted</div>
+  <div class="tab" data-tab="alerts">🔔 Alerts</div>
+  <div class="tab" data-tab="export">⬇️ Export</div>
+  <div class="tab" data-tab="settings">⚙️ Settings</div>
+</div>
+
+<div class="container">
+
+<!-- ===================== DASHBOARD ===================== -->
+<section id="tab-dashboard">
+
+  <!-- Live sync status strip -->
+  <div class="sync-strip">
+    <div class="sync-strip-left">
+      <div class="live-dot" id="liveDot"></div>
+      <span class="sync-text">
+        <strong>Live Cloud Sync</strong> &nbsp;·&nbsp;
+        Last refresh: <strong id="lastSyncTime">never</strong> &nbsp;·&nbsp;
+        Records: <strong id="totalRecords">0</strong>
+      </span>
+      <span class="pending-badge" id="pendingSyncBadge" onclick="manualFlush()"></span>
+    </div>
+    <div class="sync-actions">
+      <button class="btn btn-sm btn-ghost" onclick="loadData()">🔄 Sync Now</button>
+      <button class="btn btn-sm btn-primary" onclick="exportDashboardImage()">📸 Snapshot</button>
+    </div>
+  </div>
+
+  <!-- Deadline ticker -->
+  <div class="deadline-ticker" id="deadlineTickerWrap">
+    <span class="deadline-ticker-label">⏰ Live Deadlines</span>
+    <div class="ticker-scroll"><div class="ticker-track" id="tickerTrack">Loading…</div></div>
+  </div>
+
+  <!-- ULTRA-HD KPI grid -->
+  <div class="hd-kpi-grid" id="hdKpiGrid"></div>
+
+  <!-- Charts row 1: status donut + zone bar -->
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-card-title">📊 Tender Status Distribution
+        <span class="chart-meta" id="statusChartMeta"></span></div>
+      <div class="chart-wrap"><canvas id="chartStatus"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-title">🗺 Zone-wise Tenders
+        <span class="chart-meta" id="zoneChartMeta"></span></div>
+      <div class="chart-wrap"><canvas id="chartZone"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Charts row 2: financial line + result donut -->
+  <div class="chart-grid">
+    <div class="chart-card" style="grid-column:span 2;min-width:0">
+      <div class="chart-card-title">💰 Estimated vs Won Value by Zone (₹ Cr.)
+        <span class="chart-meta">Live data</span></div>
+      <div class="chart-wrap tall"><canvas id="chartFinancial"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Charts row 3: monthly trend + result -->
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-card-title">📈 Monthly Tender Volume
+        <span class="chart-meta" id="trendChartMeta"></span></div>
+      <div class="chart-wrap"><canvas id="chartMonthly"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-title">🏆 Result Breakdown (Submitted)
+        <span class="chart-meta" id="resultChartMeta"></span></div>
+      <div class="chart-wrap"><canvas id="chartResult"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Win-rate gauge + activity feed -->
+  <div class="chart-grid">
+    <div class="gauge-card" id="winRateGauge">
+      <svg class="gauge-svg" viewBox="0 0 140 80">
+        <path d="M10 70 A 60 60 0 0 1 130 70" stroke="#E5E7EB" stroke-width="14" fill="none" stroke-linecap="round"/>
+        <path id="gaugeArc" d="M10 70 A 60 60 0 0 1 130 70" stroke="url(#gaugeGrad)"
+              stroke-width="14" fill="none" stroke-linecap="round"
+              stroke-dasharray="188" stroke-dashoffset="188"
+              style="transition:stroke-dashoffset 1.2s cubic-bezier(.16,1,.3,1)"/>
+        <defs>
+          <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#EF4444"/>
+            <stop offset="50%" stop-color="#F59E0B"/>
+            <stop offset="100%" stop-color="#10B981"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="gauge-info">
+        <div class="gauge-label">🏅 Win Rate (W / W+L)</div>
+        <div class="gauge-value" id="gaugeValue">—</div>
+        <div class="gauge-sub" id="gaugeSub">No completed tenders yet</div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-card-title">⚡ Recent Activity
+        <span class="chart-meta">Latest 10</span></div>
+      <div class="activity-feed" id="activityFeed">
+        <div style="text-align:center;color:var(--grey);padding:20px;font-size:12px">No activity yet</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Original status & result breakdown (kept for compatibility) -->
+  <div class="panel">
+    <div class="panel-title">📊 Status & Result Breakdown</div>
+    <div class="breakdown">
+      <div>
+        <h4 style="font-size:12px;color:var(--grey);margin-bottom:8px;text-transform:uppercase">Tender Status</h4>
+        <div class="bd-list" id="statusBreakdown"></div>
+      </div>
+      <div>
+        <h4 style="font-size:12px;color:var(--grey);margin-bottom:8px;text-transform:uppercase">Result (Post-Submission)</h4>
+        <div class="bd-list" id="resultBreakdown"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">🗺 Zone-wise Performance</div>
+    <div class="table-wrap">
+      <table id="zoneTable">
+        <thead><tr>
+          <th>Zone</th><th class="num">Total</th><th class="num">Submitted</th>
+          <th class="num">Won</th><th class="num">Lost</th><th class="num">Active</th>
+          <th class="num">Est. Value (₹ Cr.)</th><th class="num">Won Value (₹ Cr.)</th>
+          <th class="num">Win Rate</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TENDER FORM ===================== -->
+<section id="tab-form" class="hidden">
+  <div class="panel">
+    <div class="panel-title">
+      📝 New Tender Entry
+      <div class="actions">
+        <span id="formStatus" style="font-size:12px;color:var(--grey);font-weight:500">
+          Saving to: <strong>Google Sheets ☁️</strong>
+        </span>
+      </div>
+    </div>
+
+    <form id="tenderForm" class="form-grid" autocomplete="off">
+      <div class="form-section">📌 Basic Information</div>
+
+      <div class="field">
+        <label>Zone<span class="req">★</span></label>
+        <select name="zone" id="zoneSelect" required class="req-input">
+          <option value="">— Select —</option>
+        </select>
+      </div>
+
+      <!-- Zone Manager -->
+      <div class="zone-manager" style="grid-column:1/-1">
+        <div class="zone-manager-header">
+          <span class="zone-manager-title">🗺 Manage Zones — Add or Remove</span>
+          <span style="font-size:11px;color:var(--grey)">Changes apply immediately to the Zone dropdown above</span>
+        </div>
+        <div class="zone-chips" id="zoneChips"></div>
+        <div class="zone-add-row">
+          <input type="text" id="zoneAddInput" placeholder="Type new zone name…" maxlength="40" onkeydown="if(event.key==='Enter'){event.preventDefault();addZone()}" />
+          <button type="button" class="btn btn-primary" onclick="addZone()">＋ Add Zone</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Tender Ref. No. / ID<span class="req">★</span></label>
+        <input type="text" name="ref" required class="req-input" placeholder="e.g. GEM/2026/B/1234567" />
+      </div>
+
+      <div class="field">
+        <label>Department Name<span class="req">★</span></label>
+        <input type="text" name="dept" required class="req-input" placeholder="e.g. Education Dept., Govt. of …" />
+      </div>
+
+      <div class="field">
+        <label>Tender Name<span class="req">★</span></label>
+        <input type="text" name="name" required class="req-input" placeholder="Brief tender title" />
+      </div>
+
+      <div class="field full">
+        <label>Tender Link / Portal URL</label>
+        <input type="text" name="link" placeholder="URL or document name" />
+      </div>
+
+      <!-- File Uploads -->
+      <div style="grid-column:1/-1;margin-top:6px">
+        <div style="font-size:12px;font-weight:700;color:var(--navy-dk);text-transform:uppercase;letter-spacing:.4px;margin-bottom:10px">📎 Tender Documents — Upload, Preview &amp; Download</div>
+        <div class="file-upload-group">
+
+          <!-- GEM Tender PDF -->
+          <div class="file-card" id="card-gem">
+            <div class="file-card-title">
+              <span>📄</span> GEM Tender PDF
+              <span class="badge-type">GEM</span>
+            </div>
+            <div class="file-drop-zone" id="drop-gem"
+              ondragover="handleDragOver(event,'gem')" ondragleave="handleDragLeave('gem')" ondrop="handleDrop(event,'gem')">
+              <input type="file" id="file-gem" accept=".pdf" onchange="handleFileSelect('gem',this)" />
+              <div class="file-drop-icon">📥</div>
+              <div class="file-drop-text">
+                Drag &amp; drop PDF here, or<br>
+                <strong onclick="document.getElementById('file-gem').click()">click to browse</strong>
+              </div>
+            </div>
+            <div class="file-info" id="info-gem">
+              <div class="file-info-name" id="name-gem"></div>
+              <div class="file-info-size" id="size-gem"></div>
+              <div class="file-actions">
+                <button type="button" class="btn btn-primary" onclick="previewFile('gem')">👁 Preview</button>
+                <button type="button" class="btn btn-success" onclick="downloadFile('gem')">⬇ Download</button>
+                <button type="button" class="btn btn-danger" onclick="removeFile('gem')">✕ Remove</button>
+              </div>
+            </div>
+            <div class="file-preview-inline" id="preview-gem">
+              <div class="preview-header">
+                <span>📄 GEM Tender Preview</span>
+                <button type="button" class="preview-close" onclick="closePreview('gem')">✕ Close</button>
+              </div>
+              <iframe id="iframe-gem" title="GEM Tender Preview"></iframe>
+            </div>
+          </div>
+
+          <!-- ATC Document -->
+          <div class="file-card" id="card-atc">
+            <div class="file-card-title">
+              <span>📋</span> ATC Document
+              <span class="badge-type atc">ATC</span>
+            </div>
+            <div class="file-drop-zone" id="drop-atc"
+              ondragover="handleDragOver(event,'atc')" ondragleave="handleDragLeave('atc')" ondrop="handleDrop(event,'atc')">
+              <input type="file" id="file-atc" accept=".pdf" onchange="handleFileSelect('atc',this)" />
+              <div class="file-drop-icon">📥</div>
+              <div class="file-drop-text">
+                Drag &amp; drop PDF here, or<br>
+                <strong onclick="document.getElementById('file-atc').click()">click to browse</strong>
+              </div>
+            </div>
+            <div class="file-info" id="info-atc">
+              <div class="file-info-name" id="name-atc"></div>
+              <div class="file-info-size" id="size-atc"></div>
+              <div class="file-actions">
+                <button type="button" class="btn btn-primary" onclick="previewFile('atc')">👁 Preview</button>
+                <button type="button" class="btn btn-success" onclick="downloadFile('atc')">⬇ Download</button>
+                <button type="button" class="btn btn-danger" onclick="removeFile('atc')">✕ Remove</button>
+              </div>
+            </div>
+            <div class="file-preview-inline" id="preview-atc">
+              <div class="preview-header">
+                <span>📋 ATC Document Preview</span>
+                <button type="button" class="preview-close" onclick="closePreview('atc')">✕ Close</button>
+              </div>
+              <iframe id="iframe-atc" title="ATC Preview"></iframe>
+            </div>
+          </div>
+
+          <!-- Latest Corrigendum -->
+          <div class="file-card" id="card-corr">
+            <div class="file-card-title">
+              <span>📝</span> Latest Corrigendum
+              <span class="badge-type corr">CORR</span>
+            </div>
+            <div class="file-drop-zone" id="drop-corr"
+              ondragover="handleDragOver(event,'corr')" ondragleave="handleDragLeave('corr')" ondrop="handleDrop(event,'corr')">
+              <input type="file" id="file-corr" accept=".pdf" onchange="handleFileSelect('corr',this)" />
+              <div class="file-drop-icon">📥</div>
+              <div class="file-drop-text">
+                Drag &amp; drop PDF here, or<br>
+                <strong onclick="document.getElementById('file-corr').click()">click to browse</strong>
+              </div>
+            </div>
+            <div class="file-info" id="info-corr">
+              <div class="file-info-name" id="name-corr"></div>
+              <div class="file-info-size" id="size-corr"></div>
+              <div class="file-actions">
+                <button type="button" class="btn btn-primary" onclick="previewFile('corr')">👁 Preview</button>
+                <button type="button" class="btn btn-success" onclick="downloadFile('corr')">⬇ Download</button>
+                <button type="button" class="btn btn-danger" onclick="removeFile('corr')">✕ Remove</button>
+              </div>
+            </div>
+            <div class="file-preview-inline" id="preview-corr">
+              <div class="preview-header">
+                <span>📝 Corrigendum Preview</span>
+                <button type="button" class="preview-close" onclick="closePreview('corr')">✕ Close</button>
+              </div>
+              <iframe id="iframe-corr" title="Corrigendum Preview"></iframe>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="form-section sch">📅 Schedule & Dates</div>
+
+      <div class="field">
+        <label>Published Date<span class="req">★</span></label>
+        <input type="date" name="pubDate" required class="req-input" />
+      </div>
+
+      <div class="field">
+        <label>Last Date / Deadline<span class="req">★</span></label>
+        <input type="date" name="deadline" required class="req-input" />
+      </div>
+
+      <div class="field">
+        <label>Last Date Time</label>
+        <input type="time" name="deadlineTime" />
+      </div>
+
+      <div class="field">
+        <label>Pre-Bid Date</label>
+        <input type="date" name="prebidDate" />
+      </div>
+
+      <div class="field">
+        <label>Pre-Bid Time</label>
+        <input type="time" name="prebidTime" />
+      </div>
+
+      <div class="field">
+        <label>Pre-Bid Mode</label>
+        <select name="prebidMode">
+          <option value="">— Select —</option>
+          <option>Online</option><option>Offline</option><option>VC</option>
+          <option>Hybrid</option><option>N/A</option>
+        </select>
+      </div>
+
+      <div class="form-section fin">💰 Financials</div>
+
+      <div class="field">
+        <label>Estimated Value (₹ Cr.)</label>
+        <input type="number" name="estVal" step="0.01" min="0" placeholder="e.g. 35.50" />
+      </div>
+
+      <div class="field">
+        <label>Won Value (₹ Cr.) — post-award</label>
+        <input type="number" name="wonVal" step="0.01" min="0" placeholder="Fill after award" />
+      </div>
+
+      <div class="field">
+        <label>Processing Fee (₹)</label>
+        <input type="number" name="procFee" step="1" min="0" />
+      </div>
+
+      <div class="field">
+        <label>Processing Fee Mode</label>
+        <select name="feeMode">
+          <option value="">— Select —</option>
+          <option>DD</option><option>Online</option><option>BG</option>
+          <option>BG/DD</option><option>RTGS</option><option>NEFT</option><option>N/A</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Tender Fee (₹)</label>
+        <input type="number" name="tFee" step="1" min="0" />
+      </div>
+
+      <div class="field">
+        <label>Tender Fee Mode</label>
+        <select name="tFeeMode">
+          <option value="">— Select —</option>
+          <option>DD</option><option>Online</option><option>BG</option>
+          <option>BG/DD</option><option>RTGS</option><option>NEFT</option><option>N/A</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>EMD (₹)</label>
+        <input type="number" name="emd" step="1" min="0" />
+      </div>
+
+      <div class="field">
+        <label>EMD Mode</label>
+        <select name="emdMode">
+          <option value="">— Select —</option>
+          <option>DD</option><option>BG</option><option>Online</option>
+          <option>BG/DD</option><option>DD/BG</option><option>RTGS</option>
+          <option>Exempted</option><option>N/A</option>
+        </select>
+      </div>
+
+      <div class="field full">
+        <label>EMD Recovery Status</label>
+        <select name="emdRecovered">
+          <option value="">— Not applicable —</option>
+          <option>✅ Yes - Recovered</option>
+          <option>❌ No - Pending</option>
+          <option>⏳ Refund Pending</option>
+          <option>🚫 Forfeited</option>
+          <option>N/A - Exempted</option>
+        </select>
+      </div>
+
+      <div class="form-section sts">🎯 Status & Assignment</div>
+
+      <div class="field">
+        <label>Tender Status<span class="req">★</span></label>
+        <select name="status" required class="req-input">
+          <option value="">— Select —</option>
+          <option>Upcoming</option><option>Yet to Decide</option>
+          <option>Under Review</option><option>In Process</option>
+          <option>Submission in Process</option><option>Submitted</option>
+          <option>Not Interested</option><option>Not Eligible</option>
+          <option>Cancel</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Result Status (post-submission)</label>
+        <select name="resultStatus">
+          <option value="">— Not submitted yet —</option>
+          <option>Under Evaluation</option><option>Technical Qualified</option>
+          <option>Financial Qualified</option><option>L1 Bidder</option>
+          <option>Won</option><option>Awarded</option>
+          <option>Lost</option><option>Disqualified</option><option>Cancelled</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Responsible Person</label>
+        <select name="resp">
+          <option value="">— Select —</option>
+          <option>Mr. Manas Arora</option><option>Mr. Lokesh Bajaj</option>
+          <option>Mr. Goutam Maiti</option><option>Ms. Nivedita</option><option>Other</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Task Done?</label>
+        <select name="taskDone">
+          <option value="">— Select —</option>
+          <option>Yes</option><option>No</option><option>Partial</option>
+        </select>
+      </div>
+
+      <div class="field full">
+        <label>Pending Task / Notes</label>
+        <textarea name="pending" placeholder="Any pending action items…"></textarea>
+      </div>
+
+      <div class="field full">
+        <label>Result Remarks</label>
+        <textarea name="remarks" placeholder="Post-submission outcome notes…"></textarea>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" onclick="resetForm()">✕ Clear Form</button>
+        <button type="submit" class="btn btn-success">💾 Save to Google Sheets</button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<!-- ===================== TRACKER ===================== -->
+<section id="tab-tracker" class="hidden">
+  <div class="panel">
+    <div class="panel-title">
+      📋 Active Tender Tracker
+      <div class="actions">
+        <button class="btn btn-sm btn-ghost" onclick="loadData()">🔄 Refresh</button>
+      </div>
+    </div>
+    <div class="toolbar">
+      <input type="search" id="trackerSearch" placeholder="🔍 Search dept / tender / ref…" />
+      <select id="trackerStatusFilter">
+        <option value="">All Statuses</option>
+        <option>Upcoming</option><option>Yet to Decide</option>
+        <option>Under Review</option><option>In Process</option>
+        <option>Submission in Process</option><option>Submitted</option>
+        <option>Not Interested</option><option>Not Eligible</option>
+        <option>Cancel</option>
+      </select>
+      <select id="trackerZoneFilter">
+        <option value="">All Zones</option>
+      </select>
+      <span id="trackerCount" style="font-size:12px;color:var(--grey);font-weight:600"></span>
+    </div>
+
+    <div class="table-wrap">
+      <table id="trackerTable">
+        <thead><tr>
+          <th>#</th><th>Zone</th><th>Deadline</th><th>Department</th>
+          <th>Tender Name</th><th>Ref No.</th>
+          <th class="num">Est. (₹ Cr.)</th><th class="num">EMD (₹)</th>
+          <th>Status</th><th>Alert</th><th>Actions</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SUBMITTED ===================== -->
+<section id="tab-submitted" class="hidden">
+  <div class="kpi-grid">
+    <div class="kpi bl">
+      <div class="kpi-label">💰 Estimated Value Total</div>
+      <div class="kpi-value" id="subEstTotal">—</div>
+      <div class="kpi-sub">Sum of all submitted tenders</div>
+    </div>
+    <div class="kpi gn">
+      <div class="kpi-label">🏆 Won Value Total (Awarded)</div>
+      <div class="kpi-value" id="subWonTotal">—</div>
+      <div class="kpi-sub">Sum after award</div>
+    </div>
+    <div class="kpi or">
+      <div class="kpi-label">📤 # Submitted</div>
+      <div class="kpi-value" id="subCount">0</div>
+    </div>
+    <div class="kpi gn">
+      <div class="kpi-label">🏆 # Won</div>
+      <div class="kpi-value" id="subWonCount">0</div>
+    </div>
+    <div class="kpi rd">
+      <div class="kpi-label">❌ # Lost</div>
+      <div class="kpi-value" id="subLostCount">0</div>
+    </div>
+    <div class="kpi pp">
+      <div class="kpi-label">🏅 Win Rate</div>
+      <div class="kpi-value" id="subWinRate">—</div>
+    </div>
+    <div class="kpi gd">
+      <div class="kpi-label">💵 EMD Locked</div>
+      <div class="kpi-value" id="subEmdLocked">—</div>
+      <div class="kpi-sub">Not yet recovered</div>
+    </div>
+    <div class="kpi gn">
+      <div class="kpi-label">✅ EMD Recovered</div>
+      <div class="kpi-value" id="subEmdRecovered">—</div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">✅ Submitted Tenders — Result Tracking</div>
+    <div class="toolbar">
+      <input type="search" id="subSearch" placeholder="🔍 Search…" />
+      <select id="subResultFilter">
+        <option value="">All Results</option>
+        <option>Under Evaluation</option><option>Technical Qualified</option>
+        <option>Financial Qualified</option><option>L1 Bidder</option>
+        <option>Won</option><option>Awarded</option>
+        <option>Lost</option><option>Disqualified</option><option>Cancelled</option>
+      </select>
+    </div>
+
+    <div class="table-wrap">
+      <table id="submittedTable">
+        <thead><tr>
+          <th>#</th><th>Zone</th><th>Deadline</th><th>Department</th>
+          <th>Tender Name</th>
+          <th class="num">Est. (₹ Cr.)</th><th class="num">Won (₹ Cr.)</th>
+          <th class="num">EMD (₹)</th>
+          <th>Result Status</th><th>EMD Recovered?</th>
+          <th>Actions</th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== ALERTS ===================== -->
+<section id="tab-alerts" class="hidden">
+  <div class="panel">
+    <div class="panel-title">🚨 Overdue Tenders <span style="font-size:11px;color:var(--grey);font-weight:500">(active status, deadline passed)</span></div>
+    <div id="overdueList"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">🔴 Critical — Due in 3 days or less</div>
+    <div id="criticalList"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">🟠 High Priority — Due in 4–7 days</div>
+    <div id="highList"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">🟡 Medium — Due in 8–14 days</div>
+    <div id="mediumList"></div>
+  </div>
+</section>
+
+<!-- ===================== EXPORT ===================== -->
+<section id="tab-export" class="hidden">
+  <div class="panel">
+    <div class="panel-title">⬇️ Export Data</div>
+    <p style="margin-bottom:14px;color:var(--grey);font-size:13px">
+      Download your tender data for Excel, Google Sheets, or Looker Studio.
+    </p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="exportCSV()">📄 Export to CSV</button>
+      <button class="btn btn-success" onclick="exportJSON()">📋 Export to JSON</button>
+      <button class="btn btn-ghost" onclick="copyForLooker()">📊 Copy for Looker Studio</button>
+    </div>
+
+    <div style="margin-top:24px;padding:16px;background:var(--blue-lt);border-radius:8px;
+                font-size:13px;line-height:1.6;color:var(--navy-dk)">
+      <strong>📊 Looker Studio Integration Steps:</strong><br>
+      1. Your data is already in <strong>Google Sheets</strong> (live sync)<br>
+      2. In Looker Studio → <em>"+ Create"</em> → <em>"Data source"</em> → <em>"Google Sheets"</em><br>
+      3. Pick the <em>Snet_Tenders</em> sheet → connect → build dashboards using Tender Status, Result Status, Zone, Deadline, Est. Value, Won Value as dimensions/metrics
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">🗑 Reset My Data</div>
+    <p style="margin-bottom:14px;color:var(--grey);font-size:13px">
+      Permanently clear all your tenders from Google Sheets. Cannot be undone.
+    </p>
+    <button class="btn btn-danger" onclick="resetAllData()">🗑 Clear My Data</button>
+  </div>
+</section>
+
+<!-- ===================== SETTINGS ===================== -->
+<section id="tab-settings" class="hidden">
+
+  <!-- IMPORTANT UPGRADE BANNER -->
+  <div style="background:linear-gradient(135deg,#FEF3C7,#FDE68A);border:2px solid #F59E0B;
+              border-radius:12px;padding:16px 20px;margin-bottom:16px;
+              box-shadow:0 4px 12px rgba(245,158,11,.2)">
+    <div style="font-size:15px;font-weight:800;color:#92400E;margin-bottom:8px;
+                display:flex;align-items:center;gap:8px">
+      ⚡ IMPORTANT — Sync Engine Upgraded (v6)
+    </div>
+    <p style="font-size:13px;color:#78350F;line-height:1.7;margin-bottom:8px">
+      <strong>Issue fixed:</strong> Data not syncing to Google Sheets / disappearing on refresh.
+      The portal now uses a CORS-compatible request format and auto-queues failed writes.
+    </p>
+    <p style="font-size:12.5px;color:#78350F;line-height:1.7;margin-bottom:0">
+      <strong>You must redeploy your Apps Script:</strong>
+      Open your existing Apps Script project →
+      <strong>Replace the code with Step 1 below</strong> →
+      <strong>Deploy</strong> → <strong>Manage Deployments</strong> → click ✏ Edit on the existing one →
+      change <em>Version</em> to <strong>"New version"</strong> → Deploy.
+      The Web App URL stays the same — no need to re-paste it.
+    </p>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">⚙️ Google Sheets Integration Setup</div>
+    <p style="font-size:13px;color:var(--grey);margin-bottom:18px;line-height:1.7">
+      Connect this portal to your Google Sheet so every tender entry is saved automatically.
+      Follow the 3-step guide below — no coding needed.
+    </p>
+
+    <!-- STEP 1 -->
+    <div style="border:1.5px solid var(--blue-lt);border-radius:8px;padding:18px;margin-bottom:16px;background:#F8FCFF">
+      <div style="font-size:13px;font-weight:800;color:var(--navy-dk);margin-bottom:10px">
+        📋 STEP 1 — Copy the Google Apps Script code
+      </div>
+      <p style="font-size:12px;color:var(--grey);margin-bottom:10px;line-height:1.6">
+        Open <strong><a href="https://script.google.com" target="_blank" style="color:var(--blue)">script.google.com</a></strong>
+        → Click <em>"New project"</em> → Delete the default code → Paste the code below → Click 💾 Save.
+      </p>
+      <div style="position:relative">
+        <button class="btn btn-primary btn-sm" onclick="copyGasCode()"
+          style="position:absolute;top:8px;right:8px;z-index:2">📋 Copy Code</button>
+        <textarea id="gasCodeBox" readonly
+          style="width:100%;height:220px;font-family:monospace;font-size:11px;
+                 border:1px solid var(--grey-lt);border-radius:6px;padding:10px;
+                 background:#0F2540;color:#C9A227;resize:vertical;line-height:1.5"></textarea>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div style="border:1.5px solid var(--green-lt);border-radius:8px;padding:18px;margin-bottom:16px;background:#F6FDF9">
+      <div style="font-size:13px;font-weight:800;color:var(--navy-dk);margin-bottom:10px">
+        🚀 STEP 2 — Deploy &amp; get the Web App URL
+      </div>
+      <p style="font-size:12px;color:var(--grey);line-height:1.7;margin-bottom:8px">
+        In the Apps Script editor: Click <strong>"Deploy"</strong> → <strong>"New deployment"</strong>
+        → Type: <em>Web App</em> → Execute as: <em>Me</em> → Who has access: <em>Anyone</em>
+        → Click <strong>"Deploy"</strong> → Copy the <strong>Web App URL</strong> and paste it below.
+      </p>
+      <div class="field" style="margin-top:10px">
+        <label style="font-size:11px;font-weight:700;color:var(--navy-dk);text-transform:uppercase;letter-spacing:.3px">
+          Google Apps Script Web App URL <span style="color:var(--red)">★</span>
+        </label>
+        <input type="url" id="cfgGasUrl" placeholder="https://script.google.com/macros/s/AKfyc…/exec"
+          style="padding:9px 12px;border:1.5px solid var(--grey-lt);border-radius:6px;
+                 font-size:13px;width:100%;font-family:inherit;background:#fff" />
+      </div>
+    </div>
+
+    <!-- STEP 3 -->
+    <div style="border:1.5px solid var(--gold);border-radius:8px;padding:18px;margin-bottom:16px;background:#FFFDF0">
+      <div style="font-size:13px;font-weight:800;color:var(--navy-dk);margin-bottom:10px">
+        🔗 STEP 3 — (Optional) Enter your Google Sheet ID for direct link
+      </div>
+      <p style="font-size:12px;color:var(--grey);margin-bottom:10px;line-height:1.6">
+        Find it in your Sheet URL: <code style="background:var(--grey-lt);padding:1px 5px;border-radius:3px">
+        https://docs.google.com/spreadsheets/d/<strong style="color:var(--red)">YOUR_SHEET_ID</strong>/edit</code>
+      </p>
+      <div class="field">
+        <label style="font-size:11px;font-weight:700;color:var(--navy-dk);text-transform:uppercase;letter-spacing:.3px">
+          Google Sheet ID (optional — for the "Open Sheet" button)
+        </label>
+        <input type="text" id="cfgSheetId" placeholder="1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgVE2upms"
+          style="padding:9px 12px;border:1.5px solid var(--grey-lt);border-radius:6px;
+                 font-size:13px;width:100%;font-family:inherit;background:#fff" />
+      </div>
+    </div>
+
+    <!-- Save & Test -->
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:4px">
+      <button class="btn btn-success" onclick="saveSettings()">💾 Save Settings</button>
+      <button class="btn btn-primary" onclick="testConnection()">🔌 Test Connection</button>
+      <a id="openSheetBtn" href="#" target="_blank"
+        class="btn btn-ghost" style="display:none">📊 Open Google Sheet ↗</a>
+    </div>
+    <div id="connTestResult" style="margin-top:12px;font-size:13px"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">📋 Column Headers in Your Google Sheet</div>
+    <p style="font-size:12px;color:var(--grey);margin-bottom:12px">
+      These headers are created automatically in row 1 when the script first runs. All data from the form maps to these columns in order.
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:6px" id="headerPreview"></div>
+  </div>
+
+</section>
+
+<!-- ===================== DETAIL MODAL ===================== -->
+<div class="modal-overlay" id="detailModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="modalTitle">Tender Details</h3>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal()">Close</button>
+      <button class="btn btn-warning" id="modalEditBtn">✎ Edit</button>
+      <button class="btn btn-danger" id="modalDeleteBtn">🗑 Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== EDIT MODAL ===================== -->
+<div class="modal-overlay" id="editModal" onclick="if(event.target===this)closeEditModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>Edit Tender</h3>
+      <button class="modal-close" onclick="closeEditModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <form id="editForm" class="form-grid"></form>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeEditModal()">Cancel</button>
+      <button class="btn btn-primary" onclick="saveEditModal()">💾 Save Changes</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /#mainApp -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ====================================================================
+   CONFIG  — All settings are saved in localStorage and editable
+   from the ⚙️ Settings tab inside the app. No code editing needed.
+   ==================================================================== */
+const CONFIG_KEY = 'snet_config_v1';
+
+function loadConfig() {
+  try {
+    const s = localStorage.getItem(CONFIG_KEY);
+    if (s) return JSON.parse(s);
+  } catch(e) {}
+  return {};
+}
+function saveConfig(cfg) {
+  localStorage.setItem(CONFIG_KEY, JSON.stringify(cfg));
+}
+
+let CFG = loadConfig();
+
+// Live references — updated whenever settings are saved
+function getGasUrl()       { return CFG.gasUrl       || ''; }
+function getClientId()     { return CFG.clientId     || 'YOUR_GOOGLE_CLIENT_ID_HERE.apps.googleusercontent.com'; }
+function getAllowedDomain() { return CFG.allowedDomain|| 'schoolnet.in'; }
+function getSheetId()      { return CFG.sheetId      || ''; }
+
+// Legacy aliases used throughout the file
+let GAS_URL            = getGasUrl();
+let GOOGLE_CLIENT_ID   = getClientId();
+let ALLOWED_DOMAIN     = getAllowedDomain();
+
+/* ====================================================================
+   USERS  —  Predefined user credentials
+   For production: replace passwords with hashed values using bcrypt
+   ==================================================================== */
+const USERS = [
+  { username: 'manas',  password: 'Manas@Snet1',  displayName: 'Mr. Manas Arora'  },
+  { username: 'lokesh', password: 'Lokesh@Snet1', displayName: 'Mr. Lokesh Bajaj' },
+  { username: 'admin',  password: 'Admin@Snet1',  displayName: 'Administrator'    }
+];
+
+/* ====================================================================
+   SESSION MANAGEMENT
+   ==================================================================== */
+const SESSION_KEY = 'snet_auth_session_v1';
+let currentUser = null;
+
+function checkSession() {
+  const s = localStorage.getItem(SESSION_KEY);
+  if (s) {
+    try {
+      const parsed = JSON.parse(s);
+      if (parsed && parsed.username && parsed.displayName) {
+        currentUser = parsed;
+        showApp();
+        return;
+      }
+    } catch(e) {}
+  }
+  showLoginPage();
+}
+
+function login() {
+  const usernameInput = document.getElementById('loginUser');
+  const passwordInput = document.getElementById('loginPass');
+  const errorDiv      = document.getElementById('loginError');
+  const loginBtn      = document.getElementById('loginBtn');
+
+  const u = usernameInput.value.trim().toLowerCase();
+  const p = passwordInput.value;
+
+  // Clear previous errors
+  errorDiv.classList.remove('show');
+  errorDiv.textContent = '';
+  usernameInput.classList.remove('err');
+  passwordInput.classList.remove('err');
+
+  // Basic validation
+  if (!u) {
+    errorDiv.textContent = '⚠️ Please enter your username.';
+    errorDiv.classList.add('show');
+    usernameInput.classList.add('err');
+    usernameInput.focus();
+    return;
+  }
+  if (!p) {
+    errorDiv.textContent = '⚠️ Please enter your password.';
+    errorDiv.classList.add('show');
+    passwordInput.classList.add('err');
+    passwordInput.focus();
+    return;
+  }
+
+  const user = USERS.find(x => x.username === u && x.password === p);
+  if (user) {
+    loginBtn.disabled = true;
+    loginBtn.innerHTML = '<span class="login-spinner"></span> Signing in…';
+    currentUser = { username: user.username, displayName: user.displayName };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+    setTimeout(showApp, 400); // brief delay for UX
+  } else {
+    errorDiv.textContent = '❌ Invalid username or password. Please try again.';
+    errorDiv.classList.add('show');
+    passwordInput.classList.add('err');
+    passwordInput.value = '';
+    passwordInput.focus();
+  }
+}
+
+function logout() {
+  if (!confirm('Are you sure you want to logout?')) return;
+  localStorage.removeItem(SESSION_KEY);
+  currentUser = null;
+  TENDERS = [];
+  // Also revoke Google token if signed in via Google
+  if (window.google && window.google.accounts) {
+    google.accounts.id.disableAutoSelect();
+  }
+  location.reload();
+}
+
+/* ====================================================================
+   GOOGLE SIGN-IN  —  Google Identity Services
+   ==================================================================== */
+function signInWithGoogle() {
+  const errorDiv = document.getElementById('loginError');
+  errorDiv.classList.remove('show');
+
+  // Check if GIS library is loaded
+  if (typeof google === 'undefined' || !google.accounts) {
+    errorDiv.textContent = '⚠️ Google Sign-In is loading… please try again in a moment.';
+    errorDiv.classList.add('show');
+    return;
+  }
+
+  if (GOOGLE_CLIENT_ID === 'YOUR_GOOGLE_CLIENT_ID_HERE.apps.googleusercontent.com') {
+    errorDiv.innerHTML = '⚠️ Google Client ID not configured. Contact your administrator.<br>'
+      + '<small style="font-weight:400">Admin: set <code>GOOGLE_CLIENT_ID</code> in the script.</small>';
+    errorDiv.classList.add('show');
+    return;
+  }
+
+  // Use the Google One-Tap / OAuth popup flow
+  google.accounts.oauth2.initTokenClient({
+    client_id: GOOGLE_CLIENT_ID,
+    scope: 'openid email profile',
+    callback: handleGoogleToken,
+    error_callback: (err) => {
+      errorDiv.textContent = '❌ Google Sign-In failed: ' + (err.message || err.type || 'Unknown error');
+      errorDiv.classList.add('show');
+    }
+  }).requestAccessToken({ prompt: 'select_account' });
+}
+
+async function handleGoogleToken(tokenResponse) {
+  const errorDiv = document.getElementById('loginError');
+  errorDiv.classList.remove('show');
+  const googleBtn = document.getElementById('googleBtn');
+
+  if (tokenResponse.error) {
+    errorDiv.textContent = '❌ Google Sign-In was cancelled or failed.';
+    errorDiv.classList.add('show');
+    return;
+  }
+
+  // Show loading state on the button
+  googleBtn.disabled = true;
+  googleBtn.innerHTML = '<span class="login-spinner" style="border-top-color:var(--navy-dk);border-color:rgba(0,0,0,.15)"></span> &nbsp;Verifying…';
+
+  try {
+    // Fetch user info from Google
+    const resp = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: 'Bearer ' + tokenResponse.access_token }
+    });
+    if (!resp.ok) throw new Error('Failed to fetch Google profile');
+    const profile = await resp.json();
+
+    const email  = profile.email || '';
+    const domain = email.split('@')[1] || '';
+
+    // Domain restriction check
+    if (domain !== ALLOWED_DOMAIN) {
+      errorDiv.innerHTML = `❌ Access denied. Only <strong>@${ALLOWED_DOMAIN}</strong> accounts are permitted.<br>
+        <small style="font-weight:400">Signed-in as: ${email}</small>`;
+      errorDiv.classList.add('show');
+      googleBtn.disabled = false;
+      googleBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 48 48">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        <path fill="none" d="M0 0h48v48H0z"/>
+      </svg> Continue with Google`;
+      return;
+    }
+
+    // Build display name from Google profile
+    const displayName = profile.name || email;
+    const username     = email.split('@')[0];
+
+    currentUser = {
+      username:    username,
+      displayName: displayName,
+      email:       email,
+      avatar:      profile.picture || '',
+      loginMethod: 'google'
+    };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(currentUser));
+    showApp();
+
+  } catch (err) {
+    errorDiv.textContent = '❌ Could not verify your Google account. Please try again.';
+    errorDiv.classList.add('show');
+    googleBtn.disabled = false;
+    googleBtn.innerHTML = `<svg width="18" height="18" viewBox="0 0 48 48">
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      <path fill="none" d="M0 0h48v48H0z"/>
+    </svg> Continue with Google`;
+  }
+}
+
+function showLoginPage() {
+  document.getElementById('loginPage').style.display = 'flex';
+  document.getElementById('mainApp').style.display   = 'none';
+  document.getElementById('loginUser').focus();
+}
+
+function showApp() {
+  document.getElementById('loginPage').style.display = 'none';
+  document.getElementById('mainApp').style.display   = 'block';
+
+  // Update user pill in topbar
+  const avatarEl = document.getElementById('userAvatar');
+  if (currentUser.loginMethod === 'google' && currentUser.avatar) {
+    avatarEl.innerHTML = `<img src="${currentUser.avatar}" alt="avatar"
+      style="width:26px;height:26px;border-radius:50%;object-fit:cover;display:block;" />`;
+    avatarEl.style.background = 'transparent';
+    avatarEl.style.padding    = '0';
+  } else {
+    const initials = currentUser.displayName.split(' ').map(w => w[0]).slice(0,2).join('');
+    avatarEl.textContent = initials;
+    avatarEl.style.background = '';
+  }
+  document.getElementById('userDisplayName').textContent = currentUser.displayName;
+
+  updateClock();
+  renderZoneChips();
+  loadData();
+  startAutoSync();
+  updatePendingBadge();
+}
+
+/* ====================================================================
+   STATE & DATA
+   ==================================================================== */
+let TENDERS   = [];
+let editingId = null;
+let apiOnline = false;
+
+function uid() {
+  return 'T-' + Date.now() + '-' + Math.floor(Math.random() * 9999);
+}
+
+/* ====================================================================
+   GOOGLE SHEETS API  —  via Google Apps Script Web App
+   ==================================================================== */
+function setLoading(show) {
+  document.getElementById('loadingBar').classList.toggle('show', show);
+}
+
+let LAST_SYNC_AT = null;
+let AUTO_SYNC_INTERVAL = null;
+
+function updateApiStatus(status) {
+  apiOnline = status === 'connected';
+  const badge = document.getElementById('apiStatusBadge');
+  if (!badge) return;
+  if (status === 'connected') {
+    badge.innerHTML = '<span class="api-status connected">● Cloud Sync ON</span>';
+  } else if (status === 'offline') {
+    badge.innerHTML = '<span class="api-status offline">⚠️ Working Offline</span>';
+  } else {
+    badge.innerHTML = '<span class="api-status disconnected">✕ Cloud Disconnected</span>';
+  }
+}
+
+function updateSyncIndicator() {
+  const el = document.getElementById('lastSyncTime');
+  if (!el) return;
+  if (!LAST_SYNC_AT) { el.textContent = 'never'; return; }
+  const sec = Math.floor((Date.now() - LAST_SYNC_AT.getTime()) / 1000);
+  if (sec < 5) el.textContent = 'just now';
+  else if (sec < 60) el.textContent = sec + 's ago';
+  else if (sec < 3600) el.textContent = Math.floor(sec / 60) + 'm ago';
+  else el.textContent = LAST_SYNC_AT.toLocaleTimeString();
+}
+
+/* Auto-refresh every 30s when on dashboard tab and connected */
+function startAutoSync() {
+  if (AUTO_SYNC_INTERVAL) clearInterval(AUTO_SYNC_INTERVAL);
+  AUTO_SYNC_INTERVAL = setInterval(() => {
+    updateSyncIndicator();
+    if (!getGasUrl() || !currentUser) return;
+    // Auto-flush pending writes silently
+    flushPending().then(r => {
+      if (r.flushed > 0) {
+        loadData({ silent: true });
+      }
+    });
+  }, 15000); // every 15 seconds — flush pending and update indicator
+
+  // Slower full refresh every 60s
+  setInterval(() => {
+    if (getGasUrl() && currentUser && document.visibilityState === 'visible') {
+      loadData({ silent: true });
+    }
+  }, 60000);
+}
+
+// Refresh sync indicator every second
+setInterval(updateSyncIndicator, 1000);
+
+/* --------------------------------------------------------------------
+   SHEET HEADERS — single source of truth, matches every form field
+   -------------------------------------------------------------------- */
+const SHEET_HEADERS = [
+  'ID','Zone','Published Date','Pre-Bid Date','Pre-Bid Time','Pre-Bid Mode',
+  'Last Date (Deadline)','Deadline Time','Department','Tender Name','Ref No.',
+  'Estimated Value (Cr)','Processing Fee (Rs)','Fee Mode','Tender Fee (Rs)',
+  'Tender Fee Mode','EMD (Rs)','EMD Mode','EMD Recovered','Tender Link / URL',
+  'GEM PDF File Name','ATC File Name','Corrigendum File Name',
+  'Status','Task Done','Pending / Notes','Responsible Person',
+  'Result Status','Won Value (Cr)','Result Remarks',
+  'Created By','Created At','Updated By','Updated At'
+];
+
+/* Map a tender object → ordered row array matching SHEET_HEADERS */
+function tenderToRow(t) {
+  return [
+    t.id, t.zone, t.pubDate, t.prebidDate, t.prebidTime, t.prebidMode,
+    t.deadline, t.deadlineTime, t.dept, t.name, t.ref,
+    t.estVal??'', t.procFee??'', t.feeMode, t.tFee??'', t.tFeeMode,
+    t.emd??'', t.emdMode, t.emdRecovered, t.link,
+    t.gemFile||'', t.atcFile||'', t.corrFile||'',
+    t.status, t.taskDone, t.pending, t.resp,
+    t.resultStatus, t.wonVal??'', t.remarks,
+    t.createdBy, t.createdAt, t.updatedBy||'', t.updatedAt||''
+  ];
+}
+
+/* Map a row array (from sheet) → tender object */
+function rowToTender(row) {
+  const g = (i) => (row[i] === undefined || row[i] === null) ? '' : String(row[i]);
+  const n = (i) => { const v = g(i); return v === '' ? null : Number(v); };
+  return {
+    id: g(0), zone: g(1), pubDate: g(2), prebidDate: g(3), prebidTime: g(4), prebidMode: g(5),
+    deadline: g(6), deadlineTime: g(7), dept: g(8), name: g(9), ref: g(10),
+    estVal: n(11), procFee: n(12), feeMode: g(13), tFee: n(14), tFeeMode: g(15),
+    emd: n(16), emdMode: g(17), emdRecovered: g(18), link: g(19),
+    gemFile: g(20), atcFile: g(21), corrFile: g(22),
+    status: g(23), taskDone: g(24), pending: g(25), resp: g(26),
+    resultStatus: g(27), wonVal: n(28), remarks: g(29),
+    createdBy: g(30), createdAt: g(31), updatedBy: g(32), updatedAt: g(33)
+  };
+}
+
+/* ═══════════════════════════════════════════════════════════════════
+   Low-level GAS caller — FIXED for CORS preflight issue
+   ═══════════════════════════════════════════════════════════════════
+   ROOT CAUSE OF "DATA NOT SYNCING" BUG:
+   Sending POST with `Content-Type: application/json` triggers a CORS
+   preflight (OPTIONS) request. Google Apps Script web apps cannot handle
+   OPTIONS — the preflight fails and the actual POST never executes.
+   FIX: Use `Content-Type: text/plain;charset=utf-8` which is a "simple"
+   CORS request (no preflight). Server still parses e.postData.contents
+   as JSON, so no server changes needed beyond that.
+   ═══════════════════════════════════════════════════════════════════ */
+async function gasCall(payload, retries = 2) {
+  GAS_URL = getGasUrl();
+  if (!GAS_URL) throw new Error('GAS_URL not configured');
+
+  let lastErr;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const ctrl = new AbortController();
+      const timeoutId = setTimeout(() => ctrl.abort(), 25000); // 25s timeout
+
+      const res = await fetch(GAS_URL, {
+        method: 'POST',
+        // ★ KEY FIX: text/plain avoids CORS preflight — body is still JSON
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload),
+        redirect: 'follow',
+        signal: ctrl.signal
+      });
+      clearTimeout(timeoutId);
+
+      if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+      const data = await res.json();
+      if (data.status !== 'ok') throw new Error(data.message || 'API error');
+      return data;
+    } catch (e) {
+      lastErr = e;
+      if (attempt < retries) {
+        // Exponential backoff: 1s, 2s
+        await new Promise(r => setTimeout(r, 1000 * (attempt + 1)));
+        continue;
+      }
+    }
+  }
+  throw lastErr;
+}
+
+/* Pending-sync queue — survives page reloads via localStorage */
+const PENDING_KEY = 'snet_pending_sync_v1';
+function getPendingQueue() {
+  try { return JSON.parse(localStorage.getItem(PENDING_KEY) || '[]'); }
+  catch { return []; }
+}
+function setPendingQueue(q) {
+  localStorage.setItem(PENDING_KEY, JSON.stringify(q));
+  updatePendingBadge();
+}
+function queuePending(op) {
+  const q = getPendingQueue();
+  // Replace existing op for same ID (for update/delete) — keep latest
+  const filtered = q.filter(x => !(x.id === op.id && x.action === op.action));
+  filtered.push({ ...op, queuedAt: Date.now() });
+  setPendingQueue(filtered);
+}
+function updatePendingBadge() {
+  const badge = document.getElementById('pendingSyncBadge');
+  if (!badge) return;
+  const q = getPendingQueue();
+  if (q.length === 0) { badge.style.display = 'none'; return; }
+  badge.style.display = 'inline-flex';
+  badge.textContent = `🔁 ${q.length} pending`;
+}
+async function flushPending() {
+  if (!getGasUrl()) return { flushed: 0, remaining: getPendingQueue().length };
+  const q = getPendingQueue();
+  if (q.length === 0) return { flushed: 0, remaining: 0 };
+  let flushed = 0;
+  const remaining = [];
+  for (const op of q) {
+    try {
+      await gasCall(op.payload, 1);
+      flushed++;
+    } catch(e) {
+      remaining.push(op);
+    }
+  }
+  setPendingQueue(remaining);
+  return { flushed, remaining: remaining.length };
+}
+
+/* ---- READ all tenders ---- (MERGE strategy, never wipes pending writes) */
+async function loadData(opts = {}) {
+  if (!currentUser) return;
+  GAS_URL = getGasUrl();
+
+  if (!GAS_URL) {
+    updateApiStatus('offline');
+    if (!opts.silent) toast('⚠️ Google Sheets not configured. Go to ⚙️ Settings tab to connect.', 'warning');
+    if (!TENDERS.length) TENDERS = seedData();
+    refreshAll();
+    return;
+  }
+
+  if (!opts.silent) setLoading(true);
+  try {
+    // First: try to flush any pending offline writes
+    const flushRes = await flushPending();
+    if (flushRes.flushed > 0 && !opts.silent) {
+      toast(`✅ Synced ${flushRes.flushed} pending change(s) to Google Sheets`, 'success');
+    }
+
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 25000);
+    const res = await fetch(`${GAS_URL}?action=getAll&_=${Date.now()}`, {
+      signal: ctrl.signal,
+      cache: 'no-store'
+    });
+    clearTimeout(tid);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    if (data.status !== 'ok') throw new Error(data.message || 'API error');
+
+    const sheetTenders = (data.rows || []).map(rowToTender).filter(t => t.id);
+
+    // ★ MERGE — preserve any local tender that has a pending sync op
+    const pendingIds = new Set(getPendingQueue().map(op => op.id));
+    const localUnsynced = TENDERS.filter(t => pendingIds.has(t.id));
+    const sheetMap = new Map(sheetTenders.map(t => [t.id, t]));
+    // Add local unsynced on top of sheet data (local wins for those IDs)
+    for (const lt of localUnsynced) sheetMap.set(lt.id, lt);
+    TENDERS = Array.from(sheetMap.values());
+
+    LAST_SYNC_AT = new Date();
+    updateApiStatus('connected');
+    updateSyncIndicator();
+  } catch(e) {
+    console.error('Load failed:', e);
+    updateApiStatus('offline');
+    if (!opts.silent) {
+      toast('⚠️ Could not load from Google Sheets — keeping local data. ' + e.message, 'error');
+    }
+    // ★ DO NOT WIPE LOCAL DATA on error — keep what we have
+    if (!TENDERS.length) TENDERS = [];
+  } finally {
+    if (!opts.silent) setLoading(false);
+    refreshAll();
+  }
+}
+
+/* ---- APPEND a new row ---- */
+async function sheetAppend(tender) {
+  return gasCall({ action: 'append', row: tenderToRow(tender) });
+}
+
+/* ---- UPDATE existing row by ID ---- */
+async function sheetUpdate(tender) {
+  return gasCall({ action: 'update', id: tender.id, row: tenderToRow(tender) });
+}
+
+/* ---- DELETE row by ID ---- */
+async function sheetDelete(id) {
+  return gasCall({ action: 'delete', id });
+}
+
+/* ---- SYNC all (bulk replace) — used for resetAll ---- */
+async function persist() {
+  GAS_URL = getGasUrl();
+  if (!GAS_URL) return;
+  setLoading(true);
+  try {
+    await gasCall({ action: 'syncAll', rows: TENDERS.map(tenderToRow) });
+    updateApiStatus('connected');
+  } catch(e) {
+    console.error('Persist failed:', e);
+    updateApiStatus('offline');
+    toast('⚠️ Could not sync to Google Sheets: ' + e.message, 'error');
+  } finally {
+    setLoading(false);
+  }
+}
+
+/* ---- TEST CONNECTION ---- */
+async function testConnection() {
+  GAS_URL = getGasUrl();
+  if (!GAS_URL) { toast('⚠️ Paste the GAS Web App URL first', 'error'); return; }
+  setLoading(true);
+  document.getElementById('connTestResult').innerHTML =
+    `<span style="color:var(--grey)">⏳ Testing connection…</span>`;
+  try {
+    // Test 1: ping (GET)
+    const res  = await fetch(`${GAS_URL}?action=ping&_=${Date.now()}`, { cache: 'no-store' });
+    const data = await res.json();
+    if (data.status !== 'ok') throw new Error(data.message || 'ping failed');
+
+    // Test 2: write (POST with text/plain) — round-trip a test record
+    const testId = 'TEST-' + Date.now();
+    const testRow = SHEET_HEADERS.map((h, i) => i === 0 ? testId : '__sync_test__');
+    let writeOk = false;
+    try {
+      await gasCall({ action: 'append', row: testRow }, 0);
+      // Clean it up
+      await gasCall({ action: 'delete', id: testId }, 0);
+      writeOk = true;
+    } catch (we) {
+      writeOk = false;
+    }
+
+    updateApiStatus('connected');
+    LAST_SYNC_AT = new Date();
+    const versionTxt = data.version ? ` <span style="font-size:11px;color:var(--grey)">(GAS v${data.version})</span>` : '';
+    if (writeOk) {
+      toast('✅ Connection working perfectly! Read + Write verified.', 'success');
+      document.getElementById('connTestResult').innerHTML =
+        `<div style="color:var(--green);font-weight:700;font-size:14px">
+          ✅ Fully connected! Sheet: "${data.sheetName||'Snet_Tenders'}"${versionTxt}
+        </div>
+        <div style="color:var(--green);font-size:12px;margin-top:4px">
+          ✓ Read access · ✓ Write access · ✓ Auto-sync ready
+        </div>`;
+    } else {
+      toast('⚠️ Read works but write failed — please redeploy GAS with new code', 'warning');
+      document.getElementById('connTestResult').innerHTML =
+        `<div style="color:var(--orange);font-weight:700;font-size:14px">
+          ⚠️ Partial connection. Read works but write is failing.${versionTxt}
+        </div>
+        <div style="color:var(--orange);font-size:12px;margin-top:6px;line-height:1.5">
+          → Copy the latest GAS code from Step 1 above, paste it into your Apps Script,
+          then <strong>Manage Deployments → Edit ✏ → New version → Deploy</strong>.
+        </div>`;
+    }
+  } catch(e) {
+    updateApiStatus('disconnected');
+    toast('❌ Connection failed: ' + e.message, 'error');
+    document.getElementById('connTestResult').innerHTML =
+      `<span style="color:var(--red);font-weight:700">❌ Failed: ${e.message}</span>`;
+  } finally {
+    setLoading(false);
+  }
+}
+
+/* ====================================================================
+   HELPERS
+   ==================================================================== */
+const ACTIVE_STATUSES = ['Upcoming', 'Yet to Decide', 'In Process'];
+const ALL_ACTIVE      = ['Upcoming', 'Yet to Decide', 'Under Review', 'In Process', 'Submission in Process'];
+const ZONES_DEFAULT   = ['North', 'South', 'East', 'West', 'Central', 'North East', 'Delhi'];
+const ZONES_KEY       = 'snet_zones_v1';
+let ZONES = loadZones();
+
+function loadZones() {
+  try {
+    const stored = localStorage.getItem(ZONES_KEY);
+    if (stored) { const arr = JSON.parse(stored); if (Array.isArray(arr) && arr.length) return arr; }
+  } catch(e) {}
+  return [...ZONES_DEFAULT];
+}
+function saveZones() {
+  localStorage.setItem(ZONES_KEY, JSON.stringify(ZONES));
+}
+
+/* ====================================================================
+   ZONE MANAGER
+   ==================================================================== */
+function renderZoneChips() {
+  const chips = document.getElementById('zoneChips');
+  if (!chips) return;
+  chips.innerHTML = ZONES.map(z =>
+    `<span class="zone-chip">${z}<button type="button" class="chip-del" onclick="deleteZone('${z.replace(/'/g,"\\'")}')">✕</button></span>`
+  ).join('');
+  renderZoneSelect();
+}
+
+function renderZoneSelect() {
+  const sel = document.getElementById('zoneSelect');
+  if (!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— Select —</option>' +
+    ZONES.map(z => `<option value="${z}"${z===cur?' selected':''}>${z}</option>`).join('');
+
+  // Also update tracker & filters
+  ['trackerZoneFilter'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const v = el.value;
+    el.innerHTML = '<option value="">All Zones</option>' +
+      ZONES.map(z => `<option${z===v?' selected':''}>${z}</option>`).join('');
+  });
+}
+
+function addZone() {
+  const input = document.getElementById('zoneAddInput');
+  const name  = (input.value || '').trim();
+  if (!name) { toast('⚠️ Enter a zone name', 'error'); input.focus(); return; }
+  if (ZONES.map(z=>z.toLowerCase()).includes(name.toLowerCase())) {
+    toast('⚠️ Zone already exists', 'error'); input.focus(); return;
+  }
+  ZONES.push(name);
+  saveZones();
+  renderZoneChips();
+  input.value = '';
+  input.focus();
+  toast(`✓ Zone "${name}" added`, 'success');
+}
+
+function deleteZone(name) {
+  if (TENDERS.some(t => t.zone === name)) {
+    if (!confirm(`Zone "${name}" is used by existing tenders. Removing it will NOT delete those tenders, but it will disappear from the dropdown. Continue?`)) return;
+  } else {
+    if (!confirm(`Remove zone "${name}"?`)) return;
+  }
+  ZONES = ZONES.filter(z => z !== name);
+  saveZones();
+  renderZoneChips();
+  toast(`✓ Zone "${name}" removed`, 'success');
+}
+const STATUS_LIST     = ['Upcoming', 'Yet to Decide', 'Under Review', 'In Process',
+                         'Submission in Process', 'Submitted', 'Not Interested', 'Not Eligible', 'Cancel'];
+const RESULT_LIST     = ['Under Evaluation', 'Technical Qualified', 'Financial Qualified',
+                         'L1 Bidder', 'Won', 'Awarded', 'Lost', 'Disqualified', 'Cancelled'];
+
+function fmtINR(n) {
+  if (n == null || n === '' || isNaN(n)) return '—';
+  return '₹ ' + Number(n).toLocaleString('en-IN');
+}
+function fmtCr(n) {
+  if (n == null || n === '' || isNaN(n)) return '—';
+  return '₹ ' + Number(n).toFixed(2) + ' Cr';
+}
+function fmtDate(d) {
+  if (!d) return '—';
+  return new Date(d).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+function daysToDeadline(deadline) {
+  if (!deadline) return null;
+  const ms = new Date(deadline) - new Date(new Date().toDateString());
+  return Math.ceil(ms / 86400000);
+}
+function alertFor(t) {
+  if (!t.deadline) return { text:'—', cls:'alert-na' };
+  if (['Submitted','Cancel','Not Interested','Not Eligible'].includes(t.status))
+    return { text:'—', cls:'alert-na' };
+  const d = daysToDeadline(t.deadline);
+  if (d < 0)   return { text:'🚨 OVERDUE',   cls:'alert-overdue'  };
+  if (d <= 3)  return { text:`🔴 ${d}d`,      cls:'alert-critical' };
+  if (d <= 7)  return { text:`🟠 ${d}d`,      cls:'alert-high'     };
+  if (d <= 14) return { text:`🟡 ${d}d`,      cls:'alert-medium'   };
+  return { text:`✅ ${d}d`, cls:'alert-ok' };
+}
+function badgeClass(prefix, value) {
+  if (!value) return '';
+  return prefix + value.toLowerCase().replace(/[^a-z]/g, '');
+}
+
+/* ====================================================================
+   TABS
+   ==================================================================== */
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => switchTab(t.dataset.tab));
+});
+// switchTab is defined later (after Settings JS) so it handles all tabs including Settings
+
+/* ====================================================================
+   DASHBOARD — ULTRA HD (Chart.js + animated counters + live sync)
+   ==================================================================== */
+
+/* Chart instances cache (so we update in place rather than recreate) */
+const CHART_INSTANCES = {};
+
+/* Animated number counter */
+function animateNumber(el, target, opts = {}) {
+  const duration = opts.duration || 700;
+  const decimals = opts.decimals || 0;
+  const prefix   = opts.prefix || '';
+  const suffix   = opts.suffix || '';
+  const start = parseFloat(el.dataset.curVal || '0');
+  const end = Number(target) || 0;
+  const t0 = performance.now();
+  function step(now) {
+    const p = Math.min(1, (now - t0) / duration);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const cur = start + (end - start) * eased;
+    el.textContent = prefix + cur.toFixed(decimals).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + suffix;
+    if (p < 1) requestAnimationFrame(step);
+    else el.dataset.curVal = String(end);
+  }
+  requestAnimationFrame(step);
+}
+
+function renderDashboard() {
+  const total       = TENDERS.length;
+  const submitted   = TENDERS.filter(t => t.status === 'Submitted').length;
+  const won         = TENDERS.filter(t => t.resultStatus === 'Won' || t.resultStatus === 'Awarded').length;
+  const lost        = TENDERS.filter(t => t.resultStatus === 'Lost' || t.resultStatus === 'Disqualified').length;
+  const active      = TENDERS.filter(t => ALL_ACTIVE.includes(t.status)).length;
+  const overdue     = TENDERS.filter(t =>
+    ACTIVE_STATUSES.includes(t.status) && t.deadline && daysToDeadline(t.deadline) < 0).length;
+  const upcoming7   = TENDERS.filter(t =>
+    ACTIVE_STATUSES.includes(t.status) && t.deadline &&
+    daysToDeadline(t.deadline) >= 0 && daysToDeadline(t.deadline) <= 7).length;
+  const totalEst    = TENDERS.reduce((s,t) => s + (Number(t.estVal) || 0), 0);
+  const submittedEst= TENDERS.filter(t => t.status === 'Submitted').reduce((s,t) => s + (Number(t.estVal) || 0), 0);
+  const wonValTotal = TENDERS.filter(t => t.resultStatus === 'Won' || t.resultStatus === 'Awarded')
+                             .reduce((s,t) => s + (Number(t.wonVal) || 0), 0);
+  const winRatePct  = (won + lost) ? (won / (won + lost) * 100) : null;
+  const winRateStr  = winRatePct == null ? '—' : winRatePct.toFixed(1) + '%';
+  const evaluating  = TENDERS.filter(t => ['Under Evaluation','Technical Qualified','Financial Qualified','L1 Bidder'].includes(t.resultStatus)).length;
+
+  // Top sync strip
+  const recEl = document.getElementById('totalRecords');
+  if (recEl) recEl.textContent = total;
+  const dot = document.getElementById('liveDot');
+  if (dot) {
+    dot.className = 'live-dot' + (apiOnline ? '' : (getGasUrl() ? ' off' : ' warn'));
+  }
+
+  // ULTRA-HD KPI grid (12 cards, gradient + animated values)
+  const kpiHd = document.getElementById('hdKpiGrid');
+  if (kpiHd) {
+    const cards = [
+      {grad:'g-navy',    icon:'📋', label:'Total Tenders',    value:total,      suffix:'',      sub:'All-time'},
+      {grad:'g-blue',    icon:'📤', label:'Submitted',         value:submitted,  suffix:'',      sub:'Bids placed'},
+      {grad:'g-emerald', icon:'🏆', label:'Won / Awarded',     value:won,        suffix:'',      sub:'Victories'},
+      {grad:'g-red',     icon:'❌', label:'Lost / DQ',         value:lost,       suffix:'',      sub:'Closed'},
+      {grad:'g-orange',  icon:'⏳', label:'Active',            value:active,     suffix:'',      sub:'In pipeline'},
+      {grad:'g-pink',    icon:'🚨', label:'Overdue',           value:overdue,    suffix:'',      sub:'Past deadline'},
+      {grad:'g-cyan',    icon:'📅', label:'Due in 7d',         value:upcoming7,  suffix:'',      sub:'Coming up'},
+      {grad:'g-purple',  icon:'🔍', label:'Evaluating',        value:evaluating, suffix:'',      sub:'Result pending'},
+      {grad:'g-gold',    icon:'💰', label:'Est. Value',        value:totalEst,   prefix:'₹', suffix:' Cr', decimals:2, sub:'Pipeline'},
+      {grad:'g-teal',    icon:'📨', label:'Submitted Value',   value:submittedEst, prefix:'₹', suffix:' Cr', decimals:2, sub:'Sent in'},
+      {grad:'g-green',   icon:'🥇', label:'Won Value',         value:wonValTotal, prefix:'₹', suffix:' Cr', decimals:2, sub:'Awarded'},
+      {grad:'g-slate',   icon:'🏅', label:'Win Rate',          value:winRatePct ?? 0, suffix:'%', decimals:1, sub:winRatePct == null ? 'No data' : `${won} of ${won+lost}`}
+    ];
+    kpiHd.innerHTML = cards.map((c, i) => `
+      <div class="hd-kpi ${c.grad}" style="animation-delay:${i*40}ms">
+        <div>
+          <div class="hd-kpi-icon">${c.icon}</div>
+          <div class="hd-kpi-label">${c.label}</div>
+        </div>
+        <div>
+          <div class="hd-kpi-value" id="hdKpi-${i}">${c.prefix||''}0${c.suffix||''}</div>
+          <div class="hd-kpi-sub">${c.sub}</div>
+        </div>
+      </div>`).join('');
+    // Animate values
+    cards.forEach((c, i) => {
+      const el = document.getElementById('hdKpi-' + i);
+      if (el) animateNumber(el, c.value, {
+        prefix: c.prefix || '',
+        suffix: c.suffix || '',
+        decimals: c.decimals || 0
+      });
+    });
+  }
+
+  /* ─── Original kpiGrid kept for backwards-compat (hidden if absent) ─── */
+  const oldKpi = document.getElementById('kpiGrid');
+  if (oldKpi) {
+    oldKpi.innerHTML = ''; // not used anymore — HD replaces it
+    oldKpi.style.display = 'none';
+  }
+
+  /* ─── Status breakdown (existing — keep working) ─── */
+  const colorMap = {
+    'Upcoming':'#1B998B','Yet to Decide':'#8E44AD',
+    'Under Review':'#F1C40F','In Process':'#E67E22',
+    'Submission in Process':'#C9A227','Submitted':'#3498DB',
+    'Not Interested':'#7F8C8D','Not Eligible':'#7F8C8D','Cancel':'#C0392B'
+  };
+  const sbEl = document.getElementById('statusBreakdown');
+  if (sbEl) {
+    sbEl.innerHTML = STATUS_LIST.map(s => {
+      const c   = TENDERS.filter(t => t.status === s).length;
+      const pct = total ? (c / total * 100) : 0;
+      return `<div class="bd-row">
+        <div>${s}</div>
+        <div style="text-align:right;font-weight:700">${c}</div>
+        <div class="bd-bar-track"><div class="bd-bar-fill" style="width:${pct}%;background:${colorMap[s]};color:${colorMap[s]}"></div></div>
+        <div style="text-align:right;color:var(--grey);font-size:11px">${pct.toFixed(0)}%</div>
+      </div>`;
+    }).join('');
+  }
+
+  const resultColorMap = {
+    'Won':'#10B981','Awarded':'#10B981','Lost':'#EF4444',
+    'Disqualified':'#EF4444','Under Evaluation':'#F59E0B',
+    'Technical Qualified':'#3498DB','Financial Qualified':'#3498DB',
+    'L1 Bidder':'#3498DB','Cancelled':'#7F8C8D'
+  };
+  const denom = TENDERS.filter(t => t.status === 'Submitted').length;
+  const rbEl = document.getElementById('resultBreakdown');
+  if (rbEl) {
+    rbEl.innerHTML = RESULT_LIST.map(s => {
+      const c   = TENDERS.filter(t => t.resultStatus === s).length;
+      const pct = denom ? (c / denom * 100) : 0;
+      return `<div class="bd-row">
+        <div>${s}</div>
+        <div style="text-align:right;font-weight:700">${c}</div>
+        <div class="bd-bar-track"><div class="bd-bar-fill" style="width:${pct}%;background:${resultColorMap[s]};color:${resultColorMap[s]}"></div></div>
+        <div style="text-align:right;color:var(--grey);font-size:11px">${pct.toFixed(0)}%</div>
+      </div>`;
+    }).join('');
+  }
+
+  /* ─── Zone table (existing) ─── */
+  const tb = document.querySelector('#zoneTable tbody');
+  if (tb) {
+    let totals = { tot:0, sub:0, won:0, lost:0, active:0, est:0, wonV:0 };
+    tb.innerHTML = ZONES.map(z => {
+      const rows = TENDERS.filter(t => t.zone === z);
+      const tot  = rows.length;
+      const sub  = rows.filter(t => t.status === 'Submitted').length;
+      const w    = rows.filter(t => t.resultStatus === 'Won' || t.resultStatus === 'Awarded').length;
+      const l    = rows.filter(t => t.resultStatus === 'Lost' || t.resultStatus === 'Disqualified').length;
+      const act  = rows.filter(t => ALL_ACTIVE.includes(t.status)).length;
+      const est  = rows.reduce((s,t) => s + (Number(t.estVal) || 0), 0);
+      const wv   = rows.filter(t => t.resultStatus === 'Won' || t.resultStatus === 'Awarded')
+                       .reduce((s,t) => s + (Number(t.wonVal) || 0), 0);
+      const wr   = (w + l) ? (w / (w + l) * 100).toFixed(1) + '%' : '—';
+      totals.tot += tot; totals.sub += sub; totals.won += w; totals.lost += l;
+      totals.active += act; totals.est += est; totals.wonV += wv;
+      return `<tr>
+        <td><strong>${z}</strong></td><td class="num">${tot}</td><td class="num">${sub}</td>
+        <td class="num">${w}</td><td class="num">${l}</td><td class="num">${act}</td>
+        <td class="num">${est.toFixed(2)}</td><td class="num">${wv.toFixed(2)}</td>
+        <td class="num">${wr}</td></tr>`;
+    }).join('') +
+    `<tr style="background:var(--navy-dk);color:#fff;font-weight:700">
+      <td>TOTAL</td><td class="num">${totals.tot}</td><td class="num">${totals.sub}</td>
+      <td class="num">${totals.won}</td><td class="num">${totals.lost}</td><td class="num">${totals.active}</td>
+      <td class="num">${totals.est.toFixed(2)}</td><td class="num">${totals.wonV.toFixed(2)}</td>
+      <td class="num">${(totals.won + totals.lost) ? (totals.won / (totals.won + totals.lost) * 100).toFixed(1) + '%' : '—'}</td>
+    </tr>`;
+  }
+
+  /* ─── ULTRA-HD CHARTS (Chart.js) ─── */
+  if (typeof Chart !== 'undefined') {
+    renderStatusChart();
+    renderZoneChart();
+    renderFinancialChart();
+    renderMonthlyChart();
+    renderResultChart();
+    renderWinRateGauge(winRatePct, won, lost);
+    renderActivityFeed();
+    renderDeadlineTicker();
+  }
+}
+
+/* Helper: get/create chart */
+function upsertChart(id, config) {
+  const ctx = document.getElementById(id);
+  if (!ctx) return null;
+  if (CHART_INSTANCES[id]) {
+    CHART_INSTANCES[id].data = config.data;
+    if (config.options) CHART_INSTANCES[id].options = config.options;
+    CHART_INSTANCES[id].update('active');
+    return CHART_INSTANCES[id];
+  }
+  CHART_INSTANCES[id] = new Chart(ctx, config);
+  return CHART_INSTANCES[id];
+}
+
+function renderStatusChart() {
+  const colorMap = {
+    'Upcoming':'#1B998B','Yet to Decide':'#8E44AD','Under Review':'#F1C40F',
+    'In Process':'#E67E22','Submission in Process':'#C9A227','Submitted':'#3498DB',
+    'Not Interested':'#94A3B8','Not Eligible':'#64748B','Cancel':'#C0392B'
+  };
+  const labels = STATUS_LIST.filter(s => TENDERS.some(t => t.status === s));
+  const data   = labels.map(s => TENDERS.filter(t => t.status === s).length);
+  const colors = labels.map(s => colorMap[s] || '#7F8C8D');
+  const meta   = document.getElementById('statusChartMeta');
+  if (meta) meta.textContent = `${TENDERS.length} total`;
+
+  upsertChart('chartStatus', {
+    type: 'doughnut',
+    data: {
+      labels,
+      datasets: [{
+        data, backgroundColor: colors, borderColor: '#fff', borderWidth: 3,
+        hoverOffset: 12, hoverBorderWidth: 4
+      }]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '60%',
+      animation: { animateRotate: true, animateScale: true, duration: 1000, easing: 'easeOutCubic' },
+      plugins: {
+        legend: { position: 'right', labels: { font: { size: 11, weight: '600' }, padding: 10, boxWidth: 12 }},
+        tooltip: {
+          backgroundColor: '#0F2540', padding: 10, titleFont: {size:12, weight:'700'}, bodyFont:{size:11},
+          callbacks: {
+            label: (ctx) => {
+              const tot = ctx.dataset.data.reduce((a,b)=>a+b,0);
+              const pct = tot ? (ctx.parsed / tot * 100).toFixed(1) : 0;
+              return ` ${ctx.label}: ${ctx.parsed} (${pct}%)`;
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+function renderZoneChart() {
+  const labels = ZONES.filter(z => TENDERS.some(t => t.zone === z));
+  const total  = labels.map(z => TENDERS.filter(t => t.zone === z).length);
+  const subm   = labels.map(z => TENDERS.filter(t => t.zone === z && t.status === 'Submitted').length);
+  const won    = labels.map(z => TENDERS.filter(t => t.zone === z && (t.resultStatus === 'Won' || t.resultStatus === 'Awarded')).length);
+  const meta   = document.getElementById('zoneChartMeta');
+  if (meta) meta.textContent = `${labels.length} zones`;
+
+  upsertChart('chartZone', {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Total',     data: total, backgroundColor: 'rgba(31,58,95,.85)',  borderRadius: 6, borderSkipped: false },
+        { label: 'Submitted', data: subm,  backgroundColor: 'rgba(52,152,219,.85)',borderRadius: 6, borderSkipped: false },
+        { label: 'Won',       data: won,   backgroundColor: 'rgba(16,185,129,.85)',borderRadius: 6, borderSkipped: false }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 900, easing: 'easeOutCubic' },
+      plugins: {
+        legend: { position: 'top', labels: { font: { size: 11, weight: '600' }, boxWidth: 12, padding: 10 } },
+        tooltip: { backgroundColor: '#0F2540', padding: 10 }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } },
+        y: { grid: { color: 'rgba(0,0,0,.06)' }, ticks: { font: { size: 11 }, precision: 0 }, beginAtZero: true }
+      }
+    }
+  });
+}
+
+function renderFinancialChart() {
+  const labels = ZONES.filter(z => TENDERS.some(t => t.zone === z));
+  const est = labels.map(z => TENDERS.filter(t => t.zone === z).reduce((s,t)=>s+(Number(t.estVal)||0),0));
+  const wonV= labels.map(z => TENDERS.filter(t => t.zone === z && (t.resultStatus === 'Won' || t.resultStatus === 'Awarded')).reduce((s,t)=>s+(Number(t.wonVal)||0),0));
+
+  upsertChart('chartFinancial', {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Estimated Value (₹ Cr.)', data: est,
+          backgroundColor: (ctx) => {
+            const c = ctx.chart.ctx;
+            const g = c.createLinearGradient(0, 0, 0, 280);
+            g.addColorStop(0, 'rgba(241,196,15,.95)');
+            g.addColorStop(1, 'rgba(217,119,6,.85)');
+            return g;
+          },
+          borderRadius: 8, borderSkipped: false
+        },
+        {
+          label: 'Won Value (₹ Cr.)', data: wonV,
+          backgroundColor: (ctx) => {
+            const c = ctx.chart.ctx;
+            const g = c.createLinearGradient(0, 0, 0, 280);
+            g.addColorStop(0, 'rgba(16,185,129,.95)');
+            g.addColorStop(1, 'rgba(4,120,87,.85)');
+            return g;
+          },
+          borderRadius: 8, borderSkipped: false
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 1000, easing: 'easeOutQuart' },
+      plugins: {
+        legend: { position: 'top', labels: { font: { size: 11, weight: '700' }, boxWidth: 12, padding: 10 } },
+        tooltip: {
+          backgroundColor: '#0F2540', padding: 10,
+          callbacks: { label: (ctx) => ` ${ctx.dataset.label}: ₹ ${Number(ctx.parsed.y).toFixed(2)} Cr` }
+        }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } },
+        y: {
+          grid: { color: 'rgba(0,0,0,.06)' },
+          ticks: { font: { size: 11 }, callback: (v) => '₹' + v + 'Cr' },
+          beginAtZero: true
+        }
+      }
+    }
+  });
+}
+
+function renderMonthlyChart() {
+  // Last 12 months
+  const now = new Date();
+  const months = [];
+  for (let i = 11; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    months.push({
+      key: d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0'),
+      label: d.toLocaleDateString('en-IN', { month:'short', year:'2-digit' })
+    });
+  }
+  const counts = months.map(m => TENDERS.filter(t => {
+    if (!t.pubDate) return false;
+    const k = String(t.pubDate).slice(0, 7);
+    return k === m.key;
+  }).length);
+  const subms  = months.map(m => TENDERS.filter(t => {
+    if (!t.pubDate) return false;
+    const k = String(t.pubDate).slice(0, 7);
+    return k === m.key && t.status === 'Submitted';
+  }).length);
+  const meta = document.getElementById('trendChartMeta');
+  if (meta) meta.textContent = 'Last 12 months';
+
+  upsertChart('chartMonthly', {
+    type: 'line',
+    data: {
+      labels: months.map(m => m.label),
+      datasets: [
+        {
+          label: 'Published',
+          data: counts, borderColor: '#1F3A5F',
+          backgroundColor: (ctx) => {
+            const c = ctx.chart.ctx;
+            const g = c.createLinearGradient(0, 0, 0, 280);
+            g.addColorStop(0, 'rgba(31,58,95,.35)');
+            g.addColorStop(1, 'rgba(31,58,95,0)');
+            return g;
+          },
+          borderWidth: 3, fill: true, tension: 0.4,
+          pointRadius: 4, pointBackgroundColor: '#1F3A5F', pointBorderColor: '#fff', pointBorderWidth: 2,
+          pointHoverRadius: 6
+        },
+        {
+          label: 'Submitted',
+          data: subms, borderColor: '#10B981',
+          backgroundColor: (ctx) => {
+            const c = ctx.chart.ctx;
+            const g = c.createLinearGradient(0, 0, 0, 280);
+            g.addColorStop(0, 'rgba(16,185,129,.3)');
+            g.addColorStop(1, 'rgba(16,185,129,0)');
+            return g;
+          },
+          borderWidth: 3, fill: true, tension: 0.4,
+          pointRadius: 4, pointBackgroundColor: '#10B981', pointBorderColor: '#fff', pointBorderWidth: 2,
+          pointHoverRadius: 6
+        }
+      ]
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 1100, easing: 'easeOutCubic' },
+      plugins: {
+        legend: { position: 'top', labels: { font: { size: 11, weight: '700' }, boxWidth: 12 } },
+        tooltip: { backgroundColor: '#0F2540', padding: 10, mode: 'index', intersect: false }
+      },
+      interaction: { mode: 'index', intersect: false },
+      scales: {
+        x: { grid: { display: false }, ticks: { font: { size: 10, weight: '600' } } },
+        y: { grid: { color: 'rgba(0,0,0,.06)' }, ticks: { font: { size: 11 }, precision: 0 }, beginAtZero: true }
+      }
+    }
+  });
+}
+
+function renderResultChart() {
+  const colorMap = {
+    'Won':'#10B981','Awarded':'#059669','Lost':'#EF4444','Disqualified':'#B91C1C',
+    'Under Evaluation':'#F59E0B','Technical Qualified':'#3498DB',
+    'Financial Qualified':'#1F6FA5','L1 Bidder':'#8B5CF6','Cancelled':'#94A3B8'
+  };
+  const labels = RESULT_LIST.filter(s => TENDERS.some(t => t.resultStatus === s));
+  const data   = labels.map(s => TENDERS.filter(t => t.resultStatus === s).length);
+  const colors = labels.map(s => colorMap[s] || '#7F8C8D');
+  const meta   = document.getElementById('resultChartMeta');
+  const submitted = TENDERS.filter(t => t.status === 'Submitted').length;
+  if (meta) meta.textContent = `${submitted} submitted`;
+
+  if (!labels.length) {
+    // Show empty placeholder
+    upsertChart('chartResult', {
+      type: 'doughnut',
+      data: { labels: ['No results yet'], datasets: [{ data: [1], backgroundColor: ['#E5E7EB'], borderWidth: 0 }] },
+      options: {
+        responsive: true, maintainAspectRatio: false, cutout: '70%',
+        plugins: { legend: { display: false }, tooltip: { enabled: false } }
+      }
+    });
+    return;
+  }
+
+  upsertChart('chartResult', {
+    type: 'polarArea',
+    data: { labels, datasets: [{ data, backgroundColor: colors.map(c => c + 'CC'), borderColor: '#fff', borderWidth: 2 }] },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      animation: { duration: 1100, easing: 'easeOutCubic' },
+      plugins: {
+        legend: { position: 'right', labels: { font: { size: 10, weight: '600' }, boxWidth: 10, padding: 6 } },
+        tooltip: { backgroundColor: '#0F2540', padding: 10 }
+      },
+      scales: { r: { ticks: { display: false }, grid: { color: 'rgba(0,0,0,.06)' } } }
+    }
+  });
+}
+
+function renderWinRateGauge(pct, won, lost) {
+  const arc = document.getElementById('gaugeArc');
+  const valEl = document.getElementById('gaugeValue');
+  const subEl = document.getElementById('gaugeSub');
+  if (!arc) return;
+  const ARC_LEN = 188;
+  if (pct == null) {
+    arc.style.strokeDashoffset = ARC_LEN;
+    if (valEl) valEl.textContent = '—';
+    if (subEl) subEl.textContent = 'No completed tenders yet';
+    return;
+  }
+  const offset = ARC_LEN - (ARC_LEN * (pct / 100));
+  arc.style.strokeDashoffset = offset;
+  if (valEl) animateNumber(valEl, pct, { decimals: 1, suffix: '%' });
+  if (subEl) subEl.textContent = `${won} won / ${lost} lost`;
+}
+
+function renderActivityFeed() {
+  const feed = document.getElementById('activityFeed');
+  if (!feed) return;
+  const items = [...TENDERS]
+    .filter(t => t.createdAt || t.updatedAt)
+    .sort((a, b) => {
+      const da = new Date(a.updatedAt || a.createdAt).getTime();
+      const db = new Date(b.updatedAt || b.createdAt).getTime();
+      return db - da;
+    })
+    .slice(0, 10);
+  if (!items.length) {
+    feed.innerHTML = `<div style="text-align:center;color:var(--grey);padding:20px;font-size:12px">No activity yet</div>`;
+    return;
+  }
+  feed.innerHTML = items.map(t => {
+    const isUpd = t.updatedAt && t.updatedAt !== t.createdAt;
+    const isWon = t.resultStatus === 'Won' || t.resultStatus === 'Awarded';
+    const isLost= t.resultStatus === 'Lost' || t.resultStatus === 'Disqualified';
+    let cls = isUpd ? 'upd' : 'add';
+    let icon = isUpd ? '✏️' : '➕';
+    let action = isUpd ? 'Updated' : 'Created';
+    if (isWon) { cls = 'win'; icon = '🏆'; action = 'Won'; }
+    if (isLost){ cls = 'lose'; icon = '❌'; action = 'Lost'; }
+    const when = new Date(t.updatedAt || t.createdAt);
+    const elapsed = ((Date.now() - when.getTime()) / 60000);
+    const whenStr = elapsed < 1 ? 'just now'
+                  : elapsed < 60 ? Math.floor(elapsed) + 'm ago'
+                  : elapsed < 1440 ? Math.floor(elapsed/60) + 'h ago'
+                  : Math.floor(elapsed/1440) + 'd ago';
+    const who = t.updatedBy || t.createdBy || '—';
+    return `<div class="activity-row" onclick="showDetails('${t.id}')" style="cursor:pointer">
+      <div class="activity-icon ${cls}">${icon}</div>
+      <div class="activity-content">
+        <div class="activity-title">${action}: ${t.name || t.ref || 'Tender'}</div>
+        <div class="activity-meta">${t.zone || '—'} · ${who} · ${whenStr}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderDeadlineTicker() {
+  const track = document.getElementById('tickerTrack');
+  if (!track) return;
+  const items = TENDERS
+    .filter(t => ACTIVE_STATUSES.includes(t.status) && t.deadline)
+    .map(t => ({ t, d: daysToDeadline(t.deadline) }))
+    .filter(x => x.d != null && x.d <= 30)
+    .sort((a, b) => a.d - b.d)
+    .slice(0, 20);
+  if (!items.length) {
+    track.innerHTML = `<span class="ticker-item">No active deadlines in the next 30 days</span>`;
+    track.style.animation = 'none';
+    return;
+  }
+  track.style.animation = '';
+  // Duplicate so it loops cleanly
+  const html = items.map(({ t, d }) => {
+    const tag = d < 0 ? '🚨 OVERDUE' : d === 0 ? '🔥 TODAY' : d <= 3 ? `🔴 ${d}d` : d <= 7 ? `🟠 ${d}d` : `🟡 ${d}d`;
+    return `<span class="ticker-item"><span class="ticker-tag">${tag}</span>${t.name || t.ref || 'Tender'} <span style="opacity:.7">— ${t.zone || ''}</span></span>`;
+  }).join('');
+  track.innerHTML = html + html; // duplicate for seamless loop
+}
+
+/* Manual flush button (when user clicks pending badge) */
+async function manualFlush() {
+  if (!getGasUrl()) {
+    toast('⚠️ Connect Google Sheets first in Settings', 'warning');
+    return;
+  }
+  setLoading(true);
+  try {
+    const res = await flushPending();
+    if (res.flushed > 0) {
+      toast(`✅ Synced ${res.flushed} pending change(s)`, 'success');
+      LAST_SYNC_AT = new Date();
+      updateApiStatus('connected');
+    } else if (res.remaining > 0) {
+      toast(`⚠️ ${res.remaining} change(s) still pending — check connection`, 'error');
+    } else {
+      toast('All changes already synced ✓', 'success');
+    }
+    await loadData({ silent: true });
+  } catch(e) {
+    toast('❌ Flush failed: ' + e.message, 'error');
+  } finally {
+    setLoading(false);
+  }
+}
+
+/* Snapshot — capture dashboard as image */
+function exportDashboardImage() {
+  toast('📸 Use your browser\'s screenshot tool, or print this page (Ctrl+P) and save as PDF', 'success');
+  window.print();
+}
+
+/* ====================================================================
+   TRACKER TABLE
+   ==================================================================== */
+function renderTracker() {
+  const search = document.getElementById('trackerSearch').value.toLowerCase();
+  const sf     = document.getElementById('trackerStatusFilter').value;
+  const zf     = document.getElementById('trackerZoneFilter').value;
+
+  let rows = TENDERS.filter(t => {
+    if (sf && t.status !== sf) return false;
+    if (zf && t.zone   !== zf) return false;
+    if (search) {
+      const blob = `${t.dept||''} ${t.name||''} ${t.ref||''}`.toLowerCase();
+      if (!blob.includes(search)) return false;
+    }
+    return true;
+  });
+  rows.sort((a, b) => {
+    const da = a.deadline ? new Date(a.deadline).getTime() : 9e15;
+    const db = b.deadline ? new Date(b.deadline).getTime() : 9e15;
+    return da - db;
+  });
+
+  document.getElementById('trackerCount').textContent = `${rows.length} of ${TENDERS.length} tenders`;
+  const tb = document.querySelector('#trackerTable tbody');
+  if (!rows.length) {
+    tb.innerHTML = `<tr><td colspan="11" class="empty"><div class="empty-icon">📭</div>No tenders match your filters</td></tr>`;
+    return;
+  }
+  tb.innerHTML = rows.map((t, i) => {
+    const a = alertFor(t);
+    return `<tr class="${i%2?'alt':''}" onclick="showDetails('${t.id}')">
+      <td>${i+1}</td>
+      <td>${t.zone||'—'}</td>
+      <td>${fmtDate(t.deadline)}</td>
+      <td>${t.dept||'—'}</td>
+      <td style="max-width:300px">${t.name||'—'}</td>
+      <td><code style="font-size:11px">${t.ref||'—'}</code></td>
+      <td class="num">${t.estVal!=null && t.estVal!=='' ? Number(t.estVal).toFixed(2) : '—'}</td>
+      <td class="num">${t.emd!=null && t.emd!=='' ? Number(t.emd).toLocaleString('en-IN') : '—'}</td>
+      <td><span class="badge b-${badgeClass('',t.status)}">${t.status||'—'}</span></td>
+      <td><span class="${a.cls}">${a.text}</span></td>
+      <td onclick="event.stopPropagation()">
+        <button class="btn btn-sm btn-ghost" onclick="editTender('${t.id}')">✎</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+['trackerSearch','trackerStatusFilter','trackerZoneFilter'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderTracker);
+});
+
+/* ====================================================================
+   SUBMITTED TABLE
+   ==================================================================== */
+function renderSubmitted() {
+  const search = document.getElementById('subSearch').value.toLowerCase();
+  const rf     = document.getElementById('subResultFilter').value;
+  const list   = TENDERS.filter(t => t.status === 'Submitted');
+
+  const estTotal  = list.reduce((s,t) => s+(Number(t.estVal)||0),0);
+  const wonTotal  = list.reduce((s,t) => s+(Number(t.wonVal)||0),0);
+  const wonCount  = list.filter(t => t.resultStatus==='Won'||t.resultStatus==='Awarded').length;
+  const lostCount = list.filter(t => t.resultStatus==='Lost'||t.resultStatus==='Disqualified').length;
+  const winRate   = (wonCount+lostCount) ? (wonCount/(wonCount+lostCount)*100).toFixed(1)+'%' : '—';
+
+  const emdLocked    = list.filter(t => !t.emdRecovered || t.emdRecovered.startsWith('❌') || t.emdRecovered.startsWith('⏳'))
+                           .reduce((s,t) => s+(Number(t.emd)||0),0);
+  const emdRecovered = list.filter(t => t.emdRecovered && t.emdRecovered.startsWith('✅'))
+                           .reduce((s,t) => s+(Number(t.emd)||0),0);
+
+  document.getElementById('subCount').textContent       = list.length;
+  document.getElementById('subEstTotal').textContent    = fmtCr(estTotal);
+  document.getElementById('subWonTotal').textContent    = fmtCr(wonTotal);
+  document.getElementById('subWonCount').textContent    = wonCount;
+  document.getElementById('subLostCount').textContent   = lostCount;
+  document.getElementById('subWinRate').textContent     = winRate;
+  document.getElementById('subEmdLocked').textContent   = fmtINR(emdLocked);
+  document.getElementById('subEmdRecovered').textContent= fmtINR(emdRecovered);
+
+  let rows = list.filter(t => {
+    if (rf && t.resultStatus !== rf) return false;
+    if (search) {
+      const blob = `${t.dept||''} ${t.name||''} ${t.ref||''}`.toLowerCase();
+      if (!blob.includes(search)) return false;
+    }
+    return true;
+  });
+
+  const tb = document.querySelector('#submittedTable tbody');
+  if (!rows.length) {
+    tb.innerHTML = `<tr><td colspan="11" class="empty"><div class="empty-icon">✅</div>No submitted tenders yet</td></tr>`;
+    return;
+  }
+  tb.innerHTML = rows.map((t, i) => {
+    const emdBadge = t.emdRecovered
+      ? `<span class="badge b-emd${t.emdRecovered.toLowerCase().replace(/[^a-z]/g,'')}">${t.emdRecovered}</span>`
+      : '<span class="badge b-emdnone">—</span>';
+    return `<tr class="${i%2?'alt':''}" onclick="showDetails('${t.id}')">
+      <td>${i+1}</td>
+      <td>${t.zone||'—'}</td>
+      <td>${fmtDate(t.deadline)}</td>
+      <td>${t.dept||'—'}</td>
+      <td>${t.name||'—'}</td>
+      <td class="num">${t.estVal!=null?Number(t.estVal).toFixed(2):'—'}</td>
+      <td class="num">${t.wonVal!=null?Number(t.wonVal).toFixed(2):'—'}</td>
+      <td class="num">${t.emd!=null?Number(t.emd).toLocaleString('en-IN'):'—'}</td>
+      <td><span class="badge b-${badgeClass('',t.resultStatus)}">${t.resultStatus||'Pending'}</span></td>
+      <td>${emdBadge}</td>
+      <td onclick="event.stopPropagation()">
+        <button class="btn btn-sm btn-ghost" onclick="editTender('${t.id}')">✎</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+['subSearch','subResultFilter'].forEach(id => {
+  document.getElementById(id).addEventListener('input', renderSubmitted);
+});
+
+/* ====================================================================
+   ALERTS
+   ==================================================================== */
+function renderAlerts() {
+  const active = TENDERS.filter(t => !['Submitted','Cancel','Not Interested','Not Eligible'].includes(t.status));
+  const overdue  = active.filter(t => t.deadline && daysToDeadline(t.deadline) <  0);
+  const critical = active.filter(t => { const d = daysToDeadline(t.deadline); return d >= 0 && d <= 3; });
+  const high     = active.filter(t => { const d = daysToDeadline(t.deadline); return d >= 4 && d <= 7; });
+  const medium   = active.filter(t => { const d = daysToDeadline(t.deadline); return d >= 8 && d <= 14; });
+
+  const renderList = (list, colorClass) => {
+    if (!list.length) return `<p style="color:var(--grey);font-size:13px;padding:12px 0">No tenders in this category. ✓</p>`;
+    return `<div class="table-wrap"><table>
+      <thead><tr><th>Zone</th><th>Department</th><th>Tender Name</th><th>Deadline</th><th>Days Left</th><th>Status</th></tr></thead>
+      <tbody>${list.map((t,i) => {
+        const d = daysToDeadline(t.deadline);
+        return `<tr class="${i%2?'alt':''}" onclick="showDetails('${t.id}')">
+          <td>${t.zone||'—'}</td><td>${t.dept||'—'}</td>
+          <td>${t.name||'—'}</td><td>${fmtDate(t.deadline)}</td>
+          <td><span class="${colorClass}">${d < 0 ? 'OVERDUE' : d+'d'}</span></td>
+          <td><span class="badge b-${badgeClass('',t.status)}">${t.status}</span></td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>`;
+  };
+
+  document.getElementById('overdueList').innerHTML  = renderList(overdue,  'alert-overdue');
+  document.getElementById('criticalList').innerHTML = renderList(critical, 'alert-critical');
+  document.getElementById('highList').innerHTML     = renderList(high,     'alert-high');
+  document.getElementById('mediumList').innerHTML   = renderList(medium,   'alert-medium');
+}
+
+/* ====================================================================
+   FORM  — Add New Tender
+   ==================================================================== */
+document.getElementById('tenderForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const fd = new FormData(this);
+  const t  = { id: uid(), createdAt: new Date().toISOString(), createdBy: currentUser.username };
+
+  for (const [k, v] of fd.entries()) {
+    if (['estVal','wonVal','procFee','tFee','emd'].includes(k)) {
+      t[k] = v ? Number(v) : null;
+    } else {
+      t[k] = v;
+    }
+  }
+
+  // Attach uploaded file names
+  t.gemFile  = FILE_STORE.gem  ? FILE_STORE.gem.name  : '';
+  t.atcFile  = FILE_STORE.atc  ? FILE_STORE.atc.name  : '';
+  t.corrFile = FILE_STORE.corr ? FILE_STORE.corr.name : '';
+
+  // Validation
+  if (!t.zone || !t.ref || !t.dept || !t.name || !t.status || !t.pubDate || !t.deadline) {
+    toast('⚠️ Please fill all required fields (★)', 'error');
+    return;
+  }
+  if (new Date(t.deadline) < new Date(t.pubDate)) {
+    toast('⚠️ Deadline cannot be before Published Date.', 'error');
+    return;
+  }
+
+  setLoading(true);
+  try {
+    if (getGasUrl()) {
+      try {
+        await sheetAppend(t);
+        TENDERS.push(t);
+        LAST_SYNC_AT = new Date();
+        toast(`✅ Tender saved to Google Sheets!`, 'success');
+      } catch(syncErr) {
+        // Sync failed — keep locally AND queue for later retry
+        TENDERS.push(t);
+        queuePending({
+          id: t.id,
+          action: 'append',
+          payload: { action: 'append', row: tenderToRow(t) }
+        });
+        toast(`⚠️ Saved locally. Will sync when connection restored. (${syncErr.message})`, 'warning');
+        updateApiStatus('offline');
+      }
+    } else {
+      TENDERS.push(t);
+      toast(`✓ Saved locally (connect Google Sheets in ⚙️ Settings)`, 'warning');
+    }
+  } catch(e) {
+    toast('❌ Failed to save: ' + e.message, 'error');
+    TENDERS.push(t); // keep locally anyway
+  } finally {
+    setLoading(false);
+  }
+
+  this.reset();
+  ['gem','atc','corr'].forEach(k => {
+    FILE_STORE[k] = null;
+    document.getElementById('info-'+k).classList.remove('show');
+    closePreview(k);
+  });
+  refreshAll();
+  switchTab('tracker');
+});
+
+function resetForm() {
+  if (confirm('Clear all form fields?')) {
+    document.getElementById('tenderForm').reset();
+    ['gem','atc','corr'].forEach(k => {
+      FILE_STORE[k] = null;
+      document.getElementById('info-'+k).classList.remove('show');
+      closePreview(k);
+    });
+  }
+}
+
+/* ====================================================================
+   DETAIL MODAL
+   ==================================================================== */
+function showDetails(id) {
+  const t = TENDERS.find(x => x.id === id);
+  if (!t) return;
+  document.getElementById('modalTitle').textContent = t.name || 'Tender Details';
+  document.getElementById('modalBody').innerHTML = `
+    <dl class="detail-grid">
+      <div class="detail-section" style="grid-column:1/-1">📌 Basic Information</div>
+      <dt>Zone</dt><dd>${t.zone||'—'}</dd>
+      <dt>Ref. No.</dt><dd><code>${t.ref||'—'}</code></dd>
+      <dt>Department</dt><dd>${t.dept||'—'}</dd>
+      <dt>Tender Name</dt><dd>${t.name||'—'}</dd>
+      <dt>Tender Link</dt><dd>${t.link ? `<a href="${t.link}" target="_blank" style="color:var(--blue)">${t.link}</a>` : '—'}</dd>
+      <div class="detail-section" style="grid-column:1/-1">📅 Schedule</div>
+      <dt>Published</dt><dd>${fmtDate(t.pubDate)}</dd>
+      <dt>Deadline</dt><dd>${fmtDate(t.deadline)} ${t.deadlineTime||''}</dd>
+      <dt>Pre-Bid</dt><dd>${fmtDate(t.prebidDate)} ${t.prebidTime||''} ${t.prebidMode ? '('+t.prebidMode+')' : ''}</dd>
+      <div class="detail-section" style="grid-column:1/-1">💰 Financials</div>
+      <dt>Est. Value</dt><dd>${fmtCr(t.estVal)}</dd>
+      <dt>Won Value</dt><dd>${fmtCr(t.wonVal)}</dd>
+      <dt>Processing Fee</dt><dd>${fmtINR(t.procFee)} ${t.feeMode ? '('+t.feeMode+')' : ''}</dd>
+      <dt>Tender Fee</dt><dd>${fmtINR(t.tFee)} ${t.tFeeMode ? '('+t.tFeeMode+')' : ''}</dd>
+      <dt>EMD</dt><dd>${fmtINR(t.emd)} ${t.emdMode ? '('+t.emdMode+')' : ''}</dd>
+      <dt>EMD Recovery</dt><dd>${t.emdRecovered||'—'}</dd>
+      <div class="detail-section" style="grid-column:1/-1">🎯 Status</div>
+      <dt>Status</dt><dd><span class="badge b-${badgeClass('',t.status)}">${t.status||'—'}</span></dd>
+      <dt>Result</dt><dd><span class="badge b-${badgeClass('',t.resultStatus)}">${t.resultStatus||'—'}</span></dd>
+      <dt>Responsible</dt><dd>${t.resp||'—'}</dd>
+      <dt>Task Done</dt><dd>${t.taskDone||'—'}</dd>
+      <dt>Pending</dt><dd>${t.pending||'—'}</dd>
+      <dt>Remarks</dt><dd>${t.remarks||'—'}</dd>
+      <div class="detail-section" style="grid-column:1/-1">🔖 Metadata</div>
+      <dt>Created By</dt><dd>${t.createdBy||'—'}</dd>
+      <dt>Created At</dt><dd>${t.createdAt ? new Date(t.createdAt).toLocaleString('en-IN') : '—'}</dd>
+    </dl>
+  `;
+  document.getElementById('modalEditBtn').onclick   = () => { closeModal(); editTender(id); };
+  document.getElementById('modalDeleteBtn').onclick = () => deleteTender(id);
+  document.getElementById('detailModal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('detailModal').classList.remove('show');
+}
+
+/* ====================================================================
+   EDIT MODAL
+   ==================================================================== */
+function editTender(id) {
+  editingId = id;
+  const t = TENDERS.find(x => x.id === id);
+  if (!t) return;
+
+  const sel = (name, label, list, full=false) =>
+    `<div class="field${full?' full':''}"><label>${label}</label><select name="${name}">
+      <option value="">—</option>${list.map(o => `<option ${o===t[name]?'selected':''}>${o}</option>`).join('')}
+    </select></div>`;
+  const inp = (name, label, type='text', full=false) =>
+    `<div class="field${full?' full':''}"><label>${label}</label>
+      <input type="${type}" name="${name}" value="${t[name]??''}" /></div>`;
+  const ta = (name, label) =>
+    `<div class="field full"><label>${label}</label>
+      <textarea name="${name}">${t[name]||''}</textarea></div>`;
+
+  document.getElementById('editForm').innerHTML = `
+    <div class="form-section">📌 Basic Information</div>
+    ${sel('zone','Zone',ZONES)}
+    ${inp('ref','Tender Ref. No.')}
+    ${inp('dept','Department')}
+    ${inp('name','Tender Name')}
+    ${inp('link','Tender Link',undefined,true)}
+    <div class="form-section sch">📅 Schedule</div>
+    ${inp('pubDate','Published Date','date')}
+    ${inp('deadline','Deadline','date')}
+    ${inp('deadlineTime','Deadline Time','time')}
+    ${inp('prebidDate','Pre-Bid Date','date')}
+    ${inp('prebidTime','Pre-Bid Time','time')}
+    ${sel('prebidMode','Pre-Bid Mode',['Online','Offline','VC','Hybrid','N/A'])}
+    <div class="form-section fin">💰 Financials</div>
+    ${inp('estVal','Estimated Value (₹ Cr.)','number')}
+    ${inp('wonVal','Won Value (₹ Cr.) — post-award','number')}
+    ${inp('procFee','Processing Fee (₹)','number')}
+    ${sel('feeMode','Fee Mode',['DD','Online','BG','BG/DD','RTGS','NEFT','N/A'])}
+    ${inp('tFee','Tender Fee (₹)','number')}
+    ${sel('tFeeMode','Tender Fee Mode',['DD','Online','BG','BG/DD','RTGS','NEFT','N/A'])}
+    ${inp('emd','EMD (₹)','number')}
+    ${sel('emdMode','EMD Mode',['DD','BG','Online','BG/DD','DD/BG','RTGS','Exempted','N/A'])}
+    ${sel('emdRecovered','EMD Recovered?',['✅ Yes - Recovered','❌ No - Pending','⏳ Refund Pending','🚫 Forfeited','N/A - Exempted'])}
+    <div class="form-section sts">🎯 Status & Result</div>
+    ${sel('status','Status',STATUS_LIST)}
+    ${sel('resultStatus','Result Status (post-submission)',RESULT_LIST)}
+    ${sel('resp','Responsible',['Mr. Manas Arora','Mr. Lokesh Bajaj','Mr. Goutam Maiti','Ms. Nivedita','Other'])}
+    ${sel('taskDone','Task Done',['Yes','No','Partial'])}
+    ${ta('pending','Pending Task / Notes')}
+    ${ta('remarks','Result Remarks')}
+  `;
+  document.getElementById('editModal').classList.add('show');
+}
+
+async function saveEditModal() {
+  const t = TENDERS.find(x => x.id === editingId);
+  if (!t) return closeEditModal();
+  const fd = new FormData(document.getElementById('editForm'));
+  for (const [k, v] of fd.entries()) {
+    if (['estVal','wonVal','procFee','tFee','emd'].includes(k)) {
+      t[k] = v ? Number(v) : null;
+    } else {
+      t[k] = v;
+    }
+  }
+  t.updatedAt = new Date().toISOString();
+  t.updatedBy = currentUser.username;
+
+  setLoading(true);
+  try {
+    if (getGasUrl()) {
+      try {
+        await sheetUpdate(t);
+        updateApiStatus('connected');
+        LAST_SYNC_AT = new Date();
+        toast('✅ Tender updated in Google Sheets', 'success');
+      } catch(syncErr) {
+        queuePending({
+          id: t.id,
+          action: 'update',
+          payload: { action: 'update', id: t.id, row: tenderToRow(t) }
+        });
+        updateApiStatus('offline');
+        toast(`⚠️ Update saved locally. Will sync later. (${syncErr.message})`, 'warning');
+      }
+    } else {
+      toast('✓ Updated locally (connect Google Sheets in ⚙️ Settings)', 'warning');
+    }
+  } catch(e) {
+    updateApiStatus('offline');
+    toast('⚠️ Local update saved; sheet sync failed: ' + e.message, 'error');
+  } finally {
+    setLoading(false);
+  }
+  closeEditModal();
+  refreshAll();
+}
+
+function closeEditModal() {
+  document.getElementById('editModal').classList.remove('show');
+  editingId = null;
+}
+
+/* ====================================================================
+   DELETE
+   ==================================================================== */
+async function deleteTender(id) {
+  if (!confirm('Delete this tender permanently from Google Sheets?')) return;
+  setLoading(true);
+  try {
+    if (getGasUrl()) {
+      try {
+        await sheetDelete(id);
+        updateApiStatus('connected');
+        LAST_SYNC_AT = new Date();
+      } catch(syncErr) {
+        queuePending({
+          id,
+          action: 'delete',
+          payload: { action: 'delete', id }
+        });
+        updateApiStatus('offline');
+        toast(`⚠️ Delete queued. Will sync later. (${syncErr.message})`, 'warning');
+      }
+    }
+  } catch(e) {
+    updateApiStatus('offline');
+    toast('⚠️ Sheet sync failed: ' + e.message, 'error');
+  } finally {
+    setLoading(false);
+  }
+  TENDERS = TENDERS.filter(t => t.id !== id);
+  toast('✓ Tender deleted', 'success');
+  closeModal();
+  refreshAll();
+}
+
+/* ====================================================================
+   RESET ALL DATA
+   ==================================================================== */
+async function resetAllData() {
+  if (!confirm(`Permanently delete ALL your tenders from Google Sheets?\nThis cannot be undone.`)) return;
+  TENDERS = [];
+  await persist();
+  toast('✓ All your data cleared', 'success');
+  refreshAll();
+}
+
+/* ====================================================================
+   EXPORT
+   ==================================================================== */
+function tendersAsRows() {
+  const headers = ['Zone','Published Date','Pre-Bid Date','Pre-Bid Time','Pre-Bid Mode',
+    'Deadline','Deadline Time','Department','Tender Name','Ref No.',
+    'Est. Value (Cr)','Processing Fee','Fee Mode','Tender Fee','Tender Fee Mode',
+    'EMD','EMD Mode','EMD Recovered','Tender Link','Status','Task Done','Pending',
+    'Responsible','Result Status','Won Value (Cr)','Result Remarks','Created By','Created At'];
+  const rows = TENDERS.map(t => [
+    t.zone, t.pubDate, t.prebidDate, t.prebidTime, t.prebidMode,
+    t.deadline, t.deadlineTime, t.dept, t.name, t.ref,
+    t.estVal, t.procFee, t.feeMode, t.tFee, t.tFeeMode,
+    t.emd, t.emdMode, t.emdRecovered, t.link, t.status, t.taskDone, t.pending,
+    t.resp, t.resultStatus, t.wonVal, t.remarks, t.createdBy, t.createdAt
+  ]);
+  return { headers, rows };
+}
+function exportCSV() {
+  const { headers, rows } = tendersAsRows();
+  const esc = v => v == null ? '' : `"${String(v).replace(/"/g,'""')}"`;
+  const csv = [headers.join(','), ...rows.map(r => r.map(esc).join(','))].join('\n');
+  download(new Blob([csv], {type:'text/csv;charset=utf-8'}), 'snet_tenders.csv');
+  toast('✓ CSV downloaded', 'success');
+}
+function exportJSON() {
+  download(new Blob([JSON.stringify(TENDERS, null, 2)], {type:'application/json'}), 'snet_tenders.json');
+  toast('✓ JSON downloaded', 'success');
+}
+function copyForLooker() {
+  const { headers, rows } = tendersAsRows();
+  const tsv = [headers.join('\t'), ...rows.map(r => r.map(v => v==null?'':String(v).replace(/\t/g,' ')).join('\t'))].join('\n');
+  navigator.clipboard.writeText(tsv)
+    .then(()  => toast('✓ Copied! Paste into Google Sheets → connect to Looker Studio', 'success'))
+    .catch(()  => toast('Could not copy — try CSV export instead','error'));
+}
+function download(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a   = Object.assign(document.createElement('a'), { href:url, download:name });
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ====================================================================
+   TOAST + REFRESH
+   ==================================================================== */
+function toast(msg, type='') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className   = 'toast show ' + type;
+  setTimeout(() => el.classList.remove('show'), 4000);
+}
+
+function refreshAll() {
+  renderDashboard();
+  renderTracker();
+  renderSubmitted();
+  renderAlerts();
+}
+
+/* ====================================================================
+   CLOCK
+   ==================================================================== */
+function updateClock() {
+  const now = new Date();
+  const el  = document.getElementById('dateNow');
+  if (el) el.textContent =
+    now.toLocaleDateString('en-IN', {weekday:'short',day:'2-digit',month:'short',year:'numeric'}) +
+    ' ' + now.toLocaleTimeString('en-IN', {hour:'2-digit',minute:'2-digit'});
+}
+setInterval(updateClock, 30000);
+
+/* ====================================================================
+   SEED DATA  —  used only when GAS_URL is not configured
+   ==================================================================== */
+function seedData() {
+  const d = n => { const x = new Date(); x.setDate(x.getDate()+n); return x.toISOString().slice(0,10); };
+  return [
+    { id:uid(), zone:'North',    ref:'GEM/2026/B/1001',   dept:'Education Dept, Rajasthan',
+      name:'Supply & Installation of ICT Labs in 200 Schools',
+      pubDate:d(-10), deadline:d(8),  deadlineTime:'17:00', prebidDate:d(-3), prebidTime:'14:00', prebidMode:'Online',
+      estVal:35.5, procFee:2500, feeMode:'DD', tFee:5000, tFeeMode:'DD',
+      emd:710000, emdMode:'BG/DD', emdRecovered:'', status:'In Process',
+      resp:'Mr. Lokesh Bajaj', taskDone:'Partial', pending:'Awaiting OEM quotes',
+      link:'', resultStatus:'', wonVal:null, remarks:'', createdBy:'demo', createdAt:new Date().toISOString() },
+    { id:uid(), zone:'East',     ref:'OCAC-SEGP-2026-007',dept:'OCAC, Bhubaneswar',
+      name:'Robotics Lab Implementation — System Integrator',
+      pubDate:d(-30), deadline:d(-5), deadlineTime:'17:00', prebidDate:d(-22), prebidTime:'12:30', prebidMode:'Online',
+      estVal:22.8, procFee:2950, feeMode:'Online', tFee:0, tFeeMode:'',
+      emd:2280000, emdMode:'BG', emdRecovered:'⏳ Refund Pending', status:'Submitted',
+      resp:'Mr. Goutam Maiti', taskDone:'Yes', pending:'',
+      link:'', resultStatus:'Under Evaluation', wonVal:null, remarks:'Bid opened on time', createdBy:'demo', createdAt:new Date().toISOString() },
+    { id:uid(), zone:'Delhi',    ref:'NDMC/EDU/2026/15',  dept:'NDMC Education Dept',
+      name:'Establishment of 29 ICT labs in NDMC Schools',
+      pubDate:d(-60), deadline:d(-30), deadlineTime:'18:00', prebidDate:'', prebidTime:'', prebidMode:'',
+      estVal:5.31, procFee:0, feeMode:'', tFee:0, tFeeMode:'',
+      emd:100621, emdMode:'BG/DD', emdRecovered:'✅ Yes - Recovered', status:'Submitted',
+      resp:'Mr. Lokesh Bajaj', taskDone:'Yes', pending:'',
+      link:'', resultStatus:'Won', wonVal:5.31, remarks:'L1 — Awarded', createdBy:'demo', createdAt:new Date().toISOString() },
+  ];
+}
+
+/* ====================================================================
+   FILE UPLOAD — GEM / ATC / Corrigendum
+   ==================================================================== */
+const FILE_STORE = { gem: null, atc: null, corr: null };
+
+function handleDragOver(e, key) {
+  e.preventDefault();
+  document.getElementById('drop-' + key).classList.add('drag-over');
+}
+function handleDragLeave(key) {
+  document.getElementById('drop-' + key).classList.remove('drag-over');
+}
+function handleDrop(e, key) {
+  e.preventDefault();
+  handleDragLeave(key);
+  const file = e.dataTransfer.files[0];
+  if (file) processFile(key, file);
+}
+function handleFileSelect(key, input) {
+  if (input.files[0]) processFile(key, input.files[0]);
+}
+function processFile(key, file) {
+  if (file.type !== 'application/pdf') {
+    toast('⚠️ Only PDF files are supported', 'error'); return;
+  }
+  if (file.size > 30 * 1024 * 1024) {
+    toast('⚠️ File too large (max 30 MB)', 'error'); return;
+  }
+  const reader = new FileReader();
+  reader.onload = function(ev) {
+    FILE_STORE[key] = { name: file.name, size: file.size, dataUrl: ev.target.result };
+    showFileInfo(key);
+    toast(`✓ "${file.name}" ready`, 'success');
+  };
+  reader.readAsDataURL(file);
+}
+function showFileInfo(key) {
+  const f    = FILE_STORE[key];
+  const info = document.getElementById('info-' + key);
+  document.getElementById('name-' + key).textContent = '📄 ' + f.name;
+  document.getElementById('size-' + key).textContent = 'Size: ' + (f.size / 1024).toFixed(1) + ' KB';
+  info.classList.add('show');
+  closePreview(key);
+}
+function removeFile(key) {
+  if (!confirm('Remove this file?')) return;
+  FILE_STORE[key] = null;
+  document.getElementById('info-' + key).classList.remove('show');
+  closePreview(key);
+  const inp = document.getElementById('file-' + key);
+  if (inp) inp.value = '';
+  toast('✓ File removed', 'success');
+}
+function previewFile(key) {
+  const f = FILE_STORE[key];
+  if (!f) { toast('No file to preview', 'error'); return; }
+  const prevEl    = document.getElementById('preview-' + key);
+  const iframeEl  = document.getElementById('iframe-' + key);
+  // Toggle
+  if (prevEl.classList.contains('show')) { closePreview(key); return; }
+  iframeEl.src = f.dataUrl;
+  prevEl.classList.add('show');
+  prevEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+function closePreview(key) {
+  const prevEl = document.getElementById('preview-' + key);
+  if (!prevEl) return;
+  prevEl.classList.remove('show');
+  document.getElementById('iframe-' + key).src = '';
+}
+function downloadFile(key) {
+  const f = FILE_STORE[key];
+  if (!f) { toast('No file to download', 'error'); return; }
+  const a = Object.assign(document.createElement('a'), { href: f.dataUrl, download: f.name });
+  a.click();
+  toast(`✓ Downloading "${f.name}"`, 'success');
+}
+
+/* ====================================================================
+   SETTINGS TAB
+   ==================================================================== */
+function initSettingsTab() {
+  // Populate fields from saved config
+  const gasInput   = document.getElementById('cfgGasUrl');
+  const sheetInput = document.getElementById('cfgSheetId');
+  if (gasInput)   gasInput.value   = CFG.gasUrl   || '';
+  if (sheetInput) sheetInput.value = CFG.sheetId  || '';
+
+  // Open sheet button
+  const openBtn = document.getElementById('openSheetBtn');
+  if (openBtn && CFG.sheetId) {
+    openBtn.href = `https://docs.google.com/spreadsheets/d/${CFG.sheetId}/edit`;
+    openBtn.style.display = 'inline-flex';
+  }
+
+  // Header preview chips
+  const hp = document.getElementById('headerPreview');
+  if (hp) {
+    hp.innerHTML = SHEET_HEADERS.map((h,i) =>
+      `<span style="background:var(--navy);color:#fff;padding:3px 9px;border-radius:12px;
+              font-size:11px;font-weight:600">Col ${i+1}: ${h}</span>`
+    ).join('');
+  }
+
+  // Populate GAS code textarea
+  const box = document.getElementById('gasCodeBox');
+  if (box) box.value = generateGasCode();
+}
+
+function saveSettings() {
+  const gasUrl  = (document.getElementById('cfgGasUrl').value  || '').trim();
+  const sheetId = (document.getElementById('cfgSheetId').value || '').trim();
+
+  CFG.gasUrl  = gasUrl;
+  CFG.sheetId = sheetId;
+  saveConfig(CFG);
+
+  GAS_URL = gasUrl;
+
+  const openBtn = document.getElementById('openSheetBtn');
+  if (openBtn && sheetId) {
+    openBtn.href = `https://docs.google.com/spreadsheets/d/${sheetId}/edit`;
+    openBtn.style.display = 'inline-flex';
+  }
+
+  toast('✅ Settings saved! Click "Test Connection" to verify.', 'success');
+  updateApiStatus(gasUrl ? 'disconnected' : 'offline');
+}
+
+function copyGasCode() {
+  const box = document.getElementById('gasCodeBox');
+  if (!box) return;
+  navigator.clipboard.writeText(box.value)
+    .then(() => toast('✅ GAS code copied to clipboard!', 'success'))
+    .catch(() => toast('⚠️ Copy failed — select manually', 'error'));
+}
+
+/* Generate the full Google Apps Script code as a string */
+function generateGasCode() {
+  const headers = JSON.stringify(SHEET_HEADERS);
+  return `// ═══════════════════════════════════════════════════════════
+// Schoolnet India — Tender Portal — Google Apps Script (v6 — Auto-Sync)
+// Deploy as Web App: Execute as Me | Anyone (with link / Anyone)
+// ───────────────────────────────────────────────────────────
+// IMPORTANT: After pasting this code, click DEPLOY → New Deployment
+// Type: Web App | Execute as: Me | Who has access: Anyone
+// Then re-deploy after any code change (Manage Deployments → ✏ Edit → New Version)
+// ═══════════════════════════════════════════════════════════
+
+const SHEET_NAME = 'Snet_Tenders';
+const HEADERS    = ${headers};
+
+function getSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(SHEET_NAME);
+  }
+  // Auto-create headers if row 1 is empty
+  if (sh.getLastRow() === 0 || sh.getRange(1,1).getValue() === '') {
+    sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+    sh.getRange(1, 1, 1, HEADERS.length)
+      .setBackground('#1F3A5F')
+      .setFontColor('#FFFFFF')
+      .setFontWeight('bold')
+      .setFontSize(11);
+    sh.setFrozenRows(1);
+    sh.autoResizeColumns(1, HEADERS.length);
+  }
+  return sh;
+}
+
+function findRowById(sh, id) {
+  const data = sh.getDataRange().getValues();
+  for (let i = 1; i < data.length; i++) {
+    if (String(data[i][0]) === String(id)) return i + 1; // 1-based
+  }
+  return -1;
+}
+
+function doGet(e) {
+  const action = (e && e.parameter && e.parameter.action) || 'getAll';
+  try {
+    if (action === 'ping') {
+      const sh = getSheet();
+      return jsonOk({ sheetName: sh.getName(), headers: HEADERS.length, version: 6 });
+    }
+    if (action === 'getAll') {
+      const sh   = getSheet();
+      const last = sh.getLastRow();
+      if (last < 2) return jsonOk({ rows: [], count: 0 });
+      const vals = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();
+      return jsonOk({ rows: vals, count: vals.length });
+    }
+  } catch(err) {
+    return jsonErr(err.message);
+  }
+  return jsonErr('Unknown GET action: ' + action);
+}
+
+// Browser sends Content-Type: text/plain;charset=utf-8 to avoid CORS preflight
+// e.postData.contents still contains the raw JSON body — parse it here.
+function doPost(e) {
+  // LockService prevents two simultaneous writes from clobbering each other
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000); // up to 20s
+  } catch(lockErr) {
+    return jsonErr('Server busy — please retry');
+  }
+
+  try {
+    if (!e || !e.postData || !e.postData.contents) {
+      return jsonErr('Empty request body');
+    }
+    const body = JSON.parse(e.postData.contents);
+    const action = body.action || '';
+    const sh = getSheet();
+
+    if (action === 'append') {
+      const row = body.row;
+      if (!row || !row.length) return jsonErr('Empty row');
+      // Avoid duplicate ID — if exists, update instead of append
+      const existing = findRowById(sh, row[0]);
+      if (existing > 0) {
+        sh.getRange(existing, 1, 1, row.length).setValues([row]);
+        return jsonOk({ updated: existing, dedupAppend: true });
+      }
+      sh.appendRow(row);
+      return jsonOk({ appended: true, id: row[0] });
+    }
+
+    if (action === 'update') {
+      const rowIdx = findRowById(sh, body.id);
+      if (rowIdx < 0) {
+        sh.appendRow(body.row); // upsert
+        return jsonOk({ appended: true, upsert: true });
+      }
+      sh.getRange(rowIdx, 1, 1, body.row.length).setValues([body.row]);
+      return jsonOk({ updated: rowIdx });
+    }
+
+    if (action === 'delete') {
+      const rowIdx = findRowById(sh, body.id);
+      if (rowIdx > 0) {
+        sh.deleteRow(rowIdx);
+        return jsonOk({ deleted: body.id });
+      }
+      return jsonOk({ deleted: body.id, notFound: true });
+    }
+
+    if (action === 'syncAll') {
+      const last = sh.getLastRow();
+      if (last > 1) sh.deleteRows(2, last - 1);
+      const rows = body.rows || [];
+      if (rows.length > 0) {
+        sh.getRange(2, 1, rows.length, HEADERS.length).setValues(rows);
+      }
+      return jsonOk({ synced: rows.length });
+    }
+
+    if (action === 'batchUpsert') {
+      // Bulk upsert — push many rows at once (used for offline-flush)
+      const rows = body.rows || [];
+      let updated = 0, appended = 0;
+      for (const row of rows) {
+        const idx = findRowById(sh, row[0]);
+        if (idx > 0) { sh.getRange(idx, 1, 1, row.length).setValues([row]); updated++; }
+        else        { sh.appendRow(row); appended++; }
+      }
+      return jsonOk({ updated, appended });
+    }
+
+    return jsonErr('Unknown action: ' + action);
+  } catch(err) {
+    return jsonErr(err.toString());
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function jsonOk(data) {
+  return ContentService
+    .createTextOutput(JSON.stringify(Object.assign({ status: 'ok' }, data)))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+function jsonErr(msg) {
+  return ContentService
+    .createTextOutput(JSON.stringify({ status: 'error', message: String(msg) }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+}
+
+/* Hook settings tab init when switching to it */
+const _origSwitchTab = switchTab;
+// Monkey-patch switchTab to call initSettingsTab
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t =>
+    t.classList.toggle('active', t.dataset.tab === name));
+  document.querySelectorAll('section[id^="tab-"]').forEach(s => s.classList.add('hidden'));
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  if (name === 'settings') initSettingsTab();
+  else refreshAll();
+}
+
+/* ====================================================================
+   INIT ZONE MANAGER ON APP SHOW
+   ==================================================================== */
+checkSession();
+</script>
+</body>
+</html>
